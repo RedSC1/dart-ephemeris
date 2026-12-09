@@ -8,7 +8,7 @@ final class _NativeFile {
   final String destination;
 }
 
-const _files = <_NativeFile>[
+const _binaries = <_NativeFile>[
   _NativeFile(
     'taiyin-native-macOS-ARM64',
     'lib/libtaiyin.dylib',
@@ -23,21 +23,6 @@ const _files = <_NativeFile>[
     'taiyin-native-macOS-ARM64',
     'lib/libtaiyin_ziwei.dylib',
     'packages/ephemeris_ziwei/lib/native/libtaiyin_ziwei.dylib',
-  ),
-  _NativeFile(
-    'taiyin-native-macOS-ARM64',
-    'share/doc/taiyin/NOTICE',
-    'packages/ephemeris/NOTICE',
-  ),
-  _NativeFile(
-    'taiyin-native-macOS-ARM64',
-    'share/doc/taiyin/NOTICE',
-    'packages/ephemeris_bazi/NOTICE',
-  ),
-  _NativeFile(
-    'taiyin-native-macOS-ARM64',
-    'share/doc/taiyin/NOTICE',
-    'packages/ephemeris_ziwei/NOTICE',
   ),
   _NativeFile(
     'taiyin-native-Linux-X64',
@@ -86,6 +71,32 @@ const _files = <_NativeFile>[
   ),
 ];
 
+const _packages = ['ephemeris', 'ephemeris_bazi', 'ephemeris_ziwei'];
+
+// Keep the native notices from the same core release as the staged binaries.
+// The CMake install in native-integration.yml provides these files.
+const _nativeDocuments = [
+  'LICENSE',
+  'NOTICE',
+  'ephemeris_provenance.md',
+  'LICENSES/erfa.txt',
+  'LICENSES/miniz.txt',
+  'LICENSES/astronomy-engine.txt',
+  'LICENSES/toml11.txt',
+  'LICENSES/ziwei-core.txt',
+];
+
+final _files = [
+  ..._binaries,
+  for (final package in _packages)
+    for (final document in _nativeDocuments)
+      _NativeFile(
+        'taiyin-native-macOS-ARM64',
+        'share/doc/taiyin/$document',
+        'packages/$package/lib/native/licenses/taiyin/$document',
+      ),
+];
+
 void main(List<String> arguments) {
   if (arguments.length != 1) {
     stderr.writeln(
@@ -126,24 +137,6 @@ void main(List<String> arguments) {
     destination.parent.createSync(recursive: true);
     source.copySync(destination.path);
     stdout.writeln('${source.path} -> ${destination.path}');
-  }
-
-  // The native NOTICE names the C++ source-tree path. In Dart distributions
-  // the same manifest lives in the base package and is addressable by package
-  // URI, including from the optional extension packages.
-  for (final relativePath in const [
-    'packages/ephemeris/NOTICE',
-    'packages/ephemeris_bazi/NOTICE',
-    'packages/ephemeris_ziwei/NOTICE',
-  ]) {
-    final notice = _relativeFile(repository, relativePath);
-    final contents = notice.readAsStringSync();
-    notice.writeAsStringSync(
-      contents.replaceAll(
-        '    data/stars/catalogs/lite/required_stars.json',
-        '    package:ephemeris/data/stars/catalogs/lite/required_stars.json',
-      ),
-    );
   }
 }
 

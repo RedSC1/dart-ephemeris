@@ -1,5 +1,8 @@
 ## Unreleased
 
+- License the original Dart binding and documentation under Apache-2.0.
+  The checked-in 1.1.0 native module remains under its original MPL-2.0;
+  native and third-party notices are shipped separately.
 - Build and test against public Taiyin C++ `v1.3.0` (C ABI 11).
 - Add Equal MC, Vehlow, Sripati, Meridian, True Revati, True Pushya and
   True Mula to the native astrology API. Add sidereal house cusps,

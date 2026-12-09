@@ -1,3 +1,9 @@
+## Unreleased
+
+- License the original Dart binding and documentation under Apache-2.0.
+  The checked-in 1.1.0 native module remains under its original MPL-2.0;
+  native and third-party notices are shipped separately.
+
 ## 1.1.0
 
 - Require `ephemeris ^1.1.0` and rebuild the native module from Taiyin `v1.1.0`.

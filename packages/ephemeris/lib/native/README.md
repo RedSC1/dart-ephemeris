@@ -38,8 +38,12 @@ taiyin.dll        Windows x64
 The Windows distribution also keeps the MinGW-w64 compiler runtime DLLs beside
 `taiyin.dll`, so users do not need a GCC installation. Their GPLv3, GCC
 Runtime Library Exception, and winpthreads license notices are retained under
-`licenses/`. The native Taiyin and third-party attribution notice is shipped
-as the package-level `NOTICE` file.
+`licenses/`.
+
+The native license and attribution for the pinned modules are in
+[`licenses/taiyin/`](licenses/taiyin/). The stage tool replaces those files
+with the ones from the new native build; it does not change the binding's
+package-level `LICENSE` or `NOTICE`.
 
 When the native baseline changes, download the three artifacts produced by the
 `Native integration` workflow and stage them from the repository root:

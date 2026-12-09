@@ -119,3 +119,11 @@ libraryPath: '/path/to/bazi')`; the two overrides select different libraries.
 上下文会持有回调，请显式 close；不支持跨 isolate 共享回调句柄。
 删除模块后的新目录不再持有该模块回调；旧快照仍保持有效。自定义核心库路径
 用 `coreLibraryPath`，八字扩展库路径用 `libraryPath`，两者分开设置。
+
+## License
+
+The original Dart bindings and documentation are licensed under
+[Apache-2.0](LICENSE). Bundled native components, third-party material, and data
+retain their own license terms and attribution; see [NOTICE](NOTICE).
+The license and attribution for the pinned native modules are kept separately
+in [`lib/native/licenses/taiyin/`](lib/native/licenses/taiyin/).

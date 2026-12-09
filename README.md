@@ -324,3 +324,11 @@ TAIYIN_ZIWEI_STRESS_CASES=10000 \
 Version 1.1.0's partial experimental Web backend is documented in the
 [support matrix](packages/ephemeris/doc/web-backend.md);
 it is not a claim that every native service or callback already works on Web.
+
+## License
+
+The original Dart bindings and documentation are licensed under
+[Apache-2.0](LICENSE). Each package ships its own `NOTICE` and keeps the
+license and attribution for its bundled native library under
+`lib/native/licenses/taiyin/`. Third-party material and data retain their
+original terms.

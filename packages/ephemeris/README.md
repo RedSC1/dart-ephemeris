@@ -1321,3 +1321,11 @@ packages currently bundle:
 Unsupported architectures fall back to an explicitly configured or
 platform-installed shared library. iOS applications statically link Taiyin and
 use `DynamicLibrary.process()`.
+
+## License
+
+The original Dart bindings and documentation are licensed under
+[Apache-2.0](LICENSE). Bundled native components, third-party material, and data
+retain their own license terms and attribution; see [NOTICE](NOTICE).
+The license and attribution for the pinned native modules are kept separately
+in [`lib/native/licenses/taiyin/`](lib/native/licenses/taiyin/).
