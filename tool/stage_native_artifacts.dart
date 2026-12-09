@@ -86,8 +86,32 @@ const _nativeDocuments = [
   'LICENSES/ziwei-core.txt',
 ];
 
+const _callbackArtifacts = [
+  _NativeFile(
+    'taiyin-native-macOS-ARM64',
+    'lib/libtaiyin_dart_callbacks.dylib',
+    'packages/ephemeris/lib/native/libtaiyin_dart_callbacks.dylib',
+  ),
+  _NativeFile(
+    'taiyin-native-Linux-X64',
+    'lib/libtaiyin_dart_callbacks.so',
+    'packages/ephemeris/lib/native/libtaiyin_dart_callbacks.so',
+  ),
+  _NativeFile(
+    'taiyin-native-Windows-X64',
+    'bin/taiyin_dart_callbacks.dll',
+    'packages/ephemeris/lib/native/taiyin_dart_callbacks.dll',
+  ),
+  _NativeFile(
+    'taiyin-native-macOS-ARM64',
+    'share/doc/taiyin-dart-callbacks/dart-sdk.txt',
+    'packages/ephemeris/lib/native/licenses/dart-sdk.txt',
+  ),
+];
+
 final _files = [
   ..._binaries,
+  ..._callbackArtifacts,
   for (final package in _packages)
     for (final document in _nativeDocuments)
       _NativeFile(

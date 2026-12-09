@@ -70,6 +70,7 @@ part 'observed/observed_api.dart';
 part 'orbital/orbital_api.dart';
 part 'phenomena/phenomena_api.dart';
 part 'position/custom_target_api.dart';
+part 'interop/callback_bridge.dart';
 part 'runtime/runtime_api.dart';
 part 'runtime/runtime_bytes_native.dart';
 part 'solar_time/solar_time_api.dart';

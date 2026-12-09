@@ -51,9 +51,9 @@ example for complete evaluator signatures and result shapes.
 ## Callback ownership and isolates
 
 Callbacks are process-wide native registrations. Register them once in the
-long-lived main isolate before workers start. The callback and everything it
-captures must be transitively immutable because calculations from worker
-isolates may invoke it.
+long-lived main isolate before workers start. Both direct and worker requests
+run the evaluator in that isolate; keep its event loop responsive by awaiting
+the workers. Captured objects stay in the registering isolate.
 
 Keep every registration handle alive. Close dependent registrations first,
 then fallbacks, after all worker calculations have stopped:

@@ -57,6 +57,16 @@ ABI, and build, then update the tests to match any new behavior. Because a
 binary diff is opaque, the table is the record of what this file is — do not
 swap the file without updating it.
 
+### Custom evaluator companion
+
+The native integration workflow also builds the Dart callback companion
+(`libtaiyin_dart_callbacks.dylib`, `libtaiyin_dart_callbacks.so`, or
+`taiyin_dart_callbacks.dll`). This is used only when registering Dart-backed
+evaluators. The package loads it from this directory on bundled platforms.
+For a custom platform build, configure the repository's `native/` CMake
+project with `DART_SDK` and `TAIYIN_INCLUDE_DIR`, then set
+`TAIYIN_DART_CALLBACK_LIBRARY_PATH` to the built library.
+
 ## Testing against the baseline
 
 - `dart test` defaults to the pinned copy matching the current platform and

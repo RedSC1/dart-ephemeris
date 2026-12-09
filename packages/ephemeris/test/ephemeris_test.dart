@@ -73,12 +73,13 @@ Future<double> _calculateSeriesInWorker(
 
 Future<List<double>> _calculateCustomTargetInWorker(
   String libraryPath,
-  int targetId,
-) async {
+  int targetId, {
+  bool exactState = false,
+}) async {
   final receivePort = ReceivePort();
   await Isolate.spawn(
     _customTargetWorkerMain,
-    (receivePort.sendPort, libraryPath, targetId),
+    (receivePort.sendPort, libraryPath, targetId, exactState),
     onError: receivePort.sendPort,
     onExit: receivePort.sendPort,
   );
@@ -159,11 +160,26 @@ void _seriesWorkerMain((SendPort, String, int) message) {
   }
 }
 
-void _customTargetWorkerMain((SendPort, String, int) message) {
-  final (sendPort, libraryPath, targetId) = message;
+void _customTargetWorkerMain((SendPort, String, int, bool) message) {
+  final (sendPort, libraryPath, targetId, exactState) = message;
   EphemerisContext? context;
   try {
     context = Ephemeris.attach(libraryPath: libraryPath).createContext();
+    if (exactState) {
+      final state = context.position
+          .stateAtTt(
+            CustomTarget(targetId),
+            JulianDate<TtScale>.fromDouble(2460409.0),
+          )
+          .value;
+      sendPort.send([
+        'result',
+        ...state.positionAu.values,
+        ...state.velocityAuPerDay.values,
+        ...state.accelerationAuPerDay2.values,
+      ]);
+      return;
+    }
     final result = context.position
         .atTt(
           CustomTarget(targetId),
@@ -401,7 +417,41 @@ void main() {
         expect(values.sublist(3), [1.0, 1.0, 0.0]);
       });
 
-      test('rejects mutable callback captures and duplicate IDs', () {
+      test(
+        'processes a worker exact-state callback on the owner isolate',
+        () async {
+          const targetId = -210014;
+          var calls = 0;
+          final registration = runtime.registerCustomTarget(
+            targetId,
+            positionEvaluator: _customPositionEvaluator,
+            stateEvaluator: (request) {
+              calls++;
+              return _customStateEvaluator(request);
+            },
+          );
+          addTearDown(registration.close);
+          final state = await _calculateCustomTargetInWorker(
+            libraryPath,
+            targetId,
+            exactState: true,
+          );
+          expect(state, [
+            targetId.toDouble(),
+            2.0,
+            3.0,
+            4.0,
+            5.0,
+            6.0,
+            7.0,
+            8.0,
+            9.0,
+          ]);
+          expect(calls, 1);
+        },
+      );
+
+      test('validates custom target IDs and rejects duplicates', () {
         expect(() => CustomTarget(0), throwsArgumentError);
         expect(CustomTarget(-0x80000000).id, -0x80000000);
         expect(() => CustomTarget(-0x80000001), throwsArgumentError);
@@ -409,22 +459,6 @@ void main() {
           () => runtime.registerCustomTarget(
             -0x80000001,
             positionEvaluator: _customPositionEvaluator,
-          ),
-          throwsArgumentError,
-        );
-
-        final mutableOffset = <double>[0.25];
-        expect(
-          () => runtime.registerCustomTarget(
-            -210004,
-            positionEvaluator: (request) => [
-              1.0 + mutableOffset.single,
-              2.0,
-              3.0,
-              0.0,
-              0.0,
-              0.0,
-            ],
           ),
           throwsArgumentError,
         );

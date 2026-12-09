@@ -141,10 +141,9 @@ final class Ephemeris {
   /// Keep the returned handle and call [CustomTargetRegistration.close]
   /// when the target is no longer needed.
   ///
-  /// Evaluators may be invoked by calculations in worker isolates. Dart
-  /// therefore requires the evaluator and everything it captures to be
-  /// transitively immutable. Registration throws [ArgumentError] when that
-  /// requirement is not met. Callback exceptions become
+  /// Evaluators run in the registering isolate, even when a worker requests
+  /// the calculation. Keep that isolate responsive: await worker results
+  /// instead of blocking its event loop. Callback exceptions become
   /// `TAIYIN_ERROR_INTERNAL`; throw [CustomEvaluatorFailure] to return a
   /// deliberate native failure status.
   ///
@@ -191,8 +190,8 @@ final class Ephemeris {
   /// registration. Keep the returned handle and call
   /// [CustomAyanamshaRegistration.close] when it is no longer needed.
   ///
-  /// Evaluators may be invoked by calculations in worker isolates, so the
-  /// evaluator and everything it captures must be transitively immutable.
+  /// Evaluators run in the registering isolate, even when a worker requests
+  /// the calculation. Await worker results so the owner can service callbacks.
   /// Callback exceptions become `TAIYIN_ERROR_INTERNAL`. Register and close
   /// models from the long-lived main isolate; those setup changes must not
   /// overlap calculations in any isolate. Reopening Ephemeris resets the native
@@ -247,8 +246,8 @@ final class Ephemeris {
   /// Keep the returned handle and call [CustomHouseSystemRegistration.close]
   /// when it is no longer needed.
   ///
-  /// Evaluators may be invoked by calculations in worker isolates, so the
-  /// evaluator and everything it captures must be transitively immutable.
+  /// Evaluators run in the registering isolate, even when a worker requests
+  /// the calculation. Await worker results so the owner can service callbacks.
   /// Register and close models from the long-lived main isolate; those setup
   /// changes must not overlap calculations in any isolate. A fallback model
   /// must be closed only after models that select it as their fallback are

@@ -421,23 +421,67 @@ void main() {
         );
       });
 
-      test('rejects mutable custom callback captures', () {
-        final mutable = <double>[0.123];
-        expect(
-          () => runtime.registerCustomAyanamshaModel(
+      test(
+        'workers evaluate mutable captures in the registering isolate',
+        () async {
+          final offset = <double>[0.123];
+          var ayanamshaCalls = 0;
+          var houseCalls = 0;
+          final ayanamsha = runtime.registerCustomAyanamshaModel(
             100104,
-            evaluator: (request) => mutable.single,
-          ),
-          throwsArgumentError,
-        );
-        expect(
-          () => runtime.registerCustomHouseSystemModel(
+            evaluator: (_) {
+              ayanamshaCalls++;
+              return offset.single;
+            },
+          );
+          final houses = runtime.registerCustomHouseSystemModel(
             100104,
-            evaluator: (request) => List<double>.filled(12, mutable.single),
-          ),
-          throwsArgumentError,
-        );
-      });
+            evaluator: (request) {
+              houseCalls++;
+              return _customHouseCusps(request).map((cusp) {
+                return (cusp + offset.single) % (2 * math.pi);
+              }).toList();
+            },
+          );
+          try {
+            offset[0] = 0.2;
+            final expectedAyanamsha = context.astrology.ayanamshaAtTt(
+              tt,
+              ayanamsha: ayanamsha.model,
+            );
+            expect(expectedAyanamsha, closeTo(0.2, 0.0001));
+            final expectedHouse = context.astrology
+                .housesFromArmc(
+                  armcRadians: 1.0,
+                  observerLatitudeRadians: 0.5,
+                  trueObliquityRadians: 0.409,
+                  system: houses.model,
+                )
+                .value
+                .cuspLongitudesRadians
+                .first;
+            final targets = await Future.wait([
+              _calculateCustomAyanamshaInWorker(
+                libraryPath,
+                ayanamsha.model.id,
+              ),
+              _calculateCustomAyanamshaInWorker(
+                libraryPath,
+                ayanamsha.model.id,
+              ),
+              _calculateCustomHouseInWorker(libraryPath, houses.model.id),
+            ]);
+            expect(targets[0], closeTo(expectedAyanamsha, 1e-12));
+            expect(targets[1], closeTo(expectedAyanamsha, 1e-12));
+            expect(targets[2], closeTo(expectedHouse, 1e-12));
+            expect(ayanamshaCalls, 3);
+            expect(houseCalls, 2);
+          } finally {
+            houses.close();
+            ayanamsha.close();
+          }
+        },
+      );
 
       test('keeps a custom fallback callback alive until dependents close', () {
         final fallback = runtime.registerCustomHouseSystemModel(

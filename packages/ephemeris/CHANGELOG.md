@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Use a stable Dart FFI bridge for custom evaluators. Worker isolates still
+  get synchronous results without the experimental shared-data VM flag.
 - License the original Dart binding and documentation under Apache-2.0.
   The checked-in 1.1.0 native module remains under its original MPL-2.0;
   native and third-party notices are shipped separately.

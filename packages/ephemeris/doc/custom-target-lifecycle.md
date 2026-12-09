@@ -8,8 +8,9 @@ ordinary `EphemerisContext`.
 
 1. Call `Ephemeris.open` once from the application's long-lived main isolate.
 2. Register custom targets before starting concurrent calculations.
-3. Pass `registration.target` to contexts in the same isolate group, including
-   contexts attached by worker isolates.
+3. Use `registration.target` (or a model's registered ID) in worker contexts
+   attached to the same native library. Await worker results in the owner
+   isolate so that it can service callback requests.
 4. Stop and join all calculations before calling `registration.close()`,
    `clearCustomTargets()`, or `Ephemeris.open` again.
 5. Close every registration when it is no longer needed.
@@ -41,9 +42,15 @@ Create registrations in the long-lived main isolate. Worker isolates should
 use `Ephemeris.attach().createContext()` and may calculate registered targets,
 but should not own process-wide registration lifecycle changes.
 
-The `NativeCallable` objects use the default `keepIsolateAlive = true`.
-Consequently, an isolate that owns an active registration cannot exit normally
-until the registration is closed or a runtime reset invalidates it.
+All evaluator code runs in its registering isolate. The owner takes a direct
+path; requests from other isolates use a native bridge that waits for the
+owner to return the result. Mutable captures stay in the owner and are never
+copied to workers. No experimental Dart VM flags are needed.
+
+Do not synchronously block the owner while a worker may need its callbacks.
+Do not kill the owner isolate while calculations are in flight; join the
+workers and close the registrations first. The receive ports and local FFI
+callables keep the owner alive until they are closed.
 
 ## Runtime reset and Hot Restart
 
@@ -71,9 +78,9 @@ future throws `StateError` before crossing FFI.
 Evaluator return values themselves may be retained normally; only the request
 and its borrowed dependency operation expire.
 
-Keep evaluator execution synchronous. Do not schedule microtasks, timers, or
-other asynchronous work from an isolate-group-bound FFI callback; current Dart
-VMs do not provide a normal isolate event-loop context for that callback.
+Evaluator results must be synchronous. Do not call back into Taiyin from an
+evaluator or schedule work that uses the borrowed request after it returns.
+The Dart runner does not currently expose nested dependency evaluation.
 
 ## Target IDs
 
@@ -88,7 +95,6 @@ cannot truncate to the same native ID.
 
 ## Evaluator and diagnostic behavior
 
-- Evaluator closures and captured values must be transitively immutable.
 - Throw `CustomEvaluatorFailure(status)` with a negative signed 32-bit status
   to return a deliberate native
   status.
@@ -96,7 +102,5 @@ cannot truncate to the same native ID.
   does not print to stderr or impose an application logging policy.
 - Custom diagnostics use unknown sentinels for frame, center, and method IDs
   instead of pretending the result is ICRF/SSB.
-- `positionOf()` propagates a dependency's failure status but does not expose
-  its full diagnostic object through the outer custom-target result.
-- `using`/`Arena` allocations in this package use `calloc`; the temporary
-  dependency diagnostic is zero-initialized before native code fills it.
+- `positionOf()` reports the unsupported operation status while a request is
+  active, and throws `StateError` once the callback has returned.

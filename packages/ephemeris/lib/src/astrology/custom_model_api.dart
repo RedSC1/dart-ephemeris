@@ -80,7 +80,7 @@ final class CustomAyanamshaRegistration {
 
   final CustomAyanamshaModel model;
   final _NativeLibraryState _nativeState;
-  final NativeCallable<taiyin_ayanamsha_evaluator_fnFunction>? _callable;
+  final _CallbackRegistration? _callable;
   final int _registrationToken;
   bool _closed = false;
 
@@ -131,7 +131,7 @@ final class CustomHouseSystemRegistration {
 
   final CustomHouseSystemModel model;
   final _NativeLibraryState _nativeState;
-  final NativeCallable<taiyin_house_system_evaluator_fnFunction> _callable;
+  final _CallbackRegistration _callable;
   final int _registrationToken;
   bool _closed = false;
 
@@ -185,7 +185,7 @@ CustomAyanamshaRegistration _registerCustomAyanamshaModel(
       'has already been registered in this process',
     );
   }
-  final callable = _createCustomAyanamshaCallable(evaluator);
+  final callable = _CallbackRegistration(_customAyanamshaHandler(evaluator));
   var registrationToken = 0;
   final int rawResult;
   try {
@@ -194,9 +194,11 @@ CustomAyanamshaRegistration _registerCustomAyanamshaModel(
       final result = nativeState.bindings
           .taiyin_register_ayanamsha_model_with_token(
             model.id,
-            callable.nativeFunction,
+            callable.pointer<taiyin_ayanamsha_evaluator_fnFunction>(
+              'taiyin_dart_ayanamsha_callback',
+            ),
             referencePrecessionModel?.id ?? -1,
-            nullptr,
+            callable.userData,
             outRegistrationToken,
           );
       registrationToken = outRegistrationToken.value;
@@ -288,7 +290,7 @@ CustomHouseSystemRegistration _registerCustomHouseSystemModel(
       'must not identify the model being registered',
     );
   }
-  final callable = _createCustomHouseSystemCallable(evaluator);
+  final callable = _CallbackRegistration(_customHouseSystemHandler(evaluator));
   var registrationToken = 0;
   final int rawResult;
   try {
@@ -297,9 +299,11 @@ CustomHouseSystemRegistration _registerCustomHouseSystemModel(
       final result = nativeState.bindings
           .taiyin_register_house_system_model_with_token(
             model.id,
-            callable.nativeFunction,
+            callable.pointer<taiyin_house_system_evaluator_fnFunction>(
+              'taiyin_dart_houses_callback',
+            ),
             fallback?.id ?? -1,
-            nullptr,
+            callable.userData,
             outRegistrationToken,
           );
       registrationToken = outRegistrationToken.value;
@@ -349,70 +353,58 @@ void _closeCustomHouseSystemRegistrationsAfterNativeClear(
   }
 }
 
-NativeCallable<taiyin_ayanamsha_evaluator_fnFunction>
-_createCustomAyanamshaCallable(CustomAyanamshaEvaluator evaluator) {
-  final frozenEvaluator = evaluator;
-  return NativeCallable<
-    taiyin_ayanamsha_evaluator_fnFunction
-  >.isolateGroupBound((
-    Pointer<taiyin_context> context,
-    Pointer<taiyin_split_julian_date> jdTt,
-    int rawFlags,
-    Pointer<Double> output,
-    Pointer<Void> userData,
-  ) {
-    if (output == nullptr) return _taiyinErrorInvalidArgument;
-    output.value = double.nan;
-    try {
-      final value = frozenEvaluator(
-        CustomAyanamshaRequest._(
-          julianDateTt: readJulianDate<TtScale>(jdTt.ref),
-          rawFlags: rawFlags,
-        ),
-      );
-      if (!value.isFinite) return _taiyinErrorInvalidArgument;
-      output.value = value;
-      return _taiyinStatusOk;
-    } catch (_) {
-      return _taiyinErrorInternal;
-    }
-  }, exceptionalReturn: _taiyinErrorInternal);
-}
+_DartEvaluator _customAyanamshaHandler(CustomAyanamshaEvaluator evaluator) =>
+    (pointer) {
+      final data = pointer.ref;
+      final jdTt = data.first.cast<taiyin_split_julian_date>();
+      final rawFlags = data.flags;
+      final output = data.output.cast<Double>();
+      if (output == nullptr) return _taiyinErrorInvalidArgument;
+      output.value = double.nan;
+      try {
+        final value = evaluator(
+          CustomAyanamshaRequest._(
+            julianDateTt: readJulianDate<TtScale>(jdTt.ref),
+            rawFlags: rawFlags,
+          ),
+        );
+        if (!value.isFinite) return _taiyinErrorInvalidArgument;
+        output.value = value;
+        return _taiyinStatusOk;
+      } catch (_) {
+        return _taiyinErrorInternal;
+      }
+    };
 
-NativeCallable<taiyin_house_system_evaluator_fnFunction>
-_createCustomHouseSystemCallable(CustomHouseSystemEvaluator evaluator) {
-  final frozenEvaluator = evaluator;
-  return NativeCallable<
-    taiyin_house_system_evaluator_fnFunction
-  >.isolateGroupBound((
-    Pointer<taiyin_house_system_dispatch_data> data,
-    Pointer<Double> outputCusps,
-    Pointer<Void> userData,
-  ) {
-    if (data == nullptr || outputCusps == nullptr) return 0;
-    for (var index = 0; index < 12; index++) {
-      outputCusps[index] = double.nan;
-    }
-    try {
-      final native = data.ref;
-      final cusps = frozenEvaluator(
-        CustomHouseSystemRequest._(
-          armcRadians: native.armc_rad,
-          observerLatitudeRadians: native.observer_latitude_rad,
-          trueObliquityRadians: native.true_obliquity_rad,
-          ascendantRadians: native.ascendant_rad,
-          midheavenRadians: native.midheaven_rad,
-        ),
-      );
-      if (cusps.length != 12 || cusps.any((value) => !value.isFinite)) {
-        return 0;
-      }
-      for (var index = 0; index < 12; index++) {
-        outputCusps[index] = cusps[index];
-      }
-      return 1;
-    } catch (_) {
+_DartEvaluator _customHouseSystemHandler(
+  CustomHouseSystemEvaluator evaluator,
+) => (pointer) {
+  final request = pointer.ref;
+  final data = request.first.cast<taiyin_house_system_dispatch_data>();
+  final outputCusps = request.output.cast<Double>();
+  if (data == nullptr || outputCusps == nullptr) return 0;
+  for (var index = 0; index < 12; index++) {
+    outputCusps[index] = double.nan;
+  }
+  try {
+    final native = data.ref;
+    final cusps = evaluator(
+      CustomHouseSystemRequest._(
+        armcRadians: native.armc_rad,
+        observerLatitudeRadians: native.observer_latitude_rad,
+        trueObliquityRadians: native.true_obliquity_rad,
+        ascendantRadians: native.ascendant_rad,
+        midheavenRadians: native.midheaven_rad,
+      ),
+    );
+    if (cusps.length != 12 || cusps.any((value) => !value.isFinite)) {
       return 0;
     }
-  }, exceptionalReturn: 0);
-}
+    for (var index = 0; index < 12; index++) {
+      outputCusps[index] = cusps[index];
+    }
+    return 1;
+  } catch (_) {
+    return 0;
+  }
+};

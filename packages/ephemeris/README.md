@@ -591,14 +591,13 @@ registration.close();
 ```
 
 An optional `stateEvaluator` supplies an exact Cartesian state; otherwise the
-native runtime uses finite differences. An evaluator can call
-`request.positionOf(...)` to calculate a dependency with the borrowed native
-context at the same TDB/TT epoch.
+native runtime uses finite differences. Nested dependency evaluation via
+`request.positionOf(...)` is not currently supported in Dart.
 
-Evaluators may run for calculations started by worker isolates, so their
-closures may capture only transitively immutable values and must not read
-isolate-local mutable globals. The Dart VM rejects mutable captures during
-registration. Keep each registration handle alive and call `close()` before
+Custom evaluators run synchronously in the registering isolate, even when
+workers request the calculation. Await worker results so the owner can answer
+callbacks; no experimental Dart VM flags are needed. Keep each registration
+handle alive and call `close()` before
 discarding it. Registration and closing are setup-time operations and must not
 overlap calculations. Opening the process-wide runtime again clears existing
 custom registrations, including stale callbacks left by a Dart Hot Restart.
