@@ -14,10 +14,10 @@ methods require matching core and Ziwei native libraries.
 
 The package includes immutable natal edits and independent manual, number
 and random casting charts. See the [guide](doc/guide.md#manual-placement-and-casting-charts).
-These APIs use Taiyin `v1.1.0` native modules. Release assembly uses
+These APIs use Taiyin `v1.3.0` native modules. Release assembly uses
 the validated CI artifacts; a source checkout may still contain older binaries.
 
-**Version 1.1.0** follows the core package's
+**Version 1.3.0** follows the core package's
 [compatibility policy](../ephemeris/doc/index.md#compatibility-policy).
 
 Ziwei Doushu (紫微斗数) extension bindings for the Taiyin ephemeris, part of
@@ -119,3 +119,11 @@ leap segment's flow palace to its effective month.
 ```sh
 dart test
 ```
+
+## License
+
+The original Dart bindings and documentation are licensed under
+[Apache-2.0](LICENSE). Bundled native components, third-party material, and data
+retain their own license terms and attribution; see [NOTICE](NOTICE).
+The license and attribution for the pinned native modules are kept separately
+in [`lib/native/licenses/taiyin/`](lib/native/licenses/taiyin/).

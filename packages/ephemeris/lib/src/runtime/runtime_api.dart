@@ -141,10 +141,9 @@ final class Ephemeris {
   /// Keep the returned handle and call [CustomTargetRegistration.close]
   /// when the target is no longer needed.
   ///
-  /// Evaluators may be invoked by calculations in worker isolates. Dart
-  /// therefore requires the evaluator and everything it captures to be
-  /// transitively immutable. Registration throws [ArgumentError] when that
-  /// requirement is not met. Callback exceptions become
+  /// Evaluators run in the registering isolate, even when a worker requests
+  /// the calculation. Keep that isolate responsive: await worker results
+  /// instead of blocking its event loop. Callback exceptions become
   /// `TAIYIN_ERROR_INTERNAL`; throw [CustomEvaluatorFailure] to return a
   /// deliberate native failure status.
   ///
@@ -191,8 +190,8 @@ final class Ephemeris {
   /// registration. Keep the returned handle and call
   /// [CustomAyanamshaRegistration.close] when it is no longer needed.
   ///
-  /// Evaluators may be invoked by calculations in worker isolates, so the
-  /// evaluator and everything it captures must be transitively immutable.
+  /// Evaluators run in the registering isolate, even when a worker requests
+  /// the calculation. Await worker results so the owner can service callbacks.
   /// Callback exceptions become `TAIYIN_ERROR_INTERNAL`. Register and close
   /// models from the long-lived main isolate; those setup changes must not
   /// overlap calculations in any isolate. Reopening Ephemeris resets the native
@@ -216,6 +215,29 @@ final class Ephemeris {
     );
   }
 
+  /// Defines a custom mean ayanamsha at a TT epoch without a Dart callback.
+  ///
+  /// The offset is tropical minus sidereal longitude in radians. The native
+  /// runtime copies it and the epoch; the context supplies the precession
+  /// model away from the epoch. Register and close outside calculations.
+  /// Requires a Taiyin 1.2.0 or newer native library.
+  CustomAyanamshaRegistration registerReferenceEpochAyanamshaModel(
+    int modelId, {
+    required JulianDate<TtScale> referenceTt,
+    required double meanOffsetRadians,
+  }) {
+    _requireAstrologySymbol(
+      _library,
+      'taiyin_register_reference_epoch_ayanamsha_model',
+    );
+    return _registerReferenceEpochAyanamshaModel(
+      _nativeState,
+      modelId,
+      referenceTt,
+      meanOffsetRadians,
+    );
+  }
+
   /// Registers a process-wide custom house system backed by a Dart evaluator.
   ///
   /// [modelId] must be at least 10000 and may have only one active Dart
@@ -224,8 +246,8 @@ final class Ephemeris {
   /// Keep the returned handle and call [CustomHouseSystemRegistration.close]
   /// when it is no longer needed.
   ///
-  /// Evaluators may be invoked by calculations in worker isolates, so the
-  /// evaluator and everything it captures must be transitively immutable.
+  /// Evaluators run in the registering isolate, even when a worker requests
+  /// the calculation. Await worker results so the owner can service callbacks.
   /// Register and close models from the long-lived main isolate; those setup
   /// changes must not overlap calculations in any isolate. A fallback model
   /// must be closed only after models that select it as their fallback are

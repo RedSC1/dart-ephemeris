@@ -1,81 +1,106 @@
 # dart-ephemeris ("Taiyin")
 
-Dart bindings for [Taiyin Ephemeris](https://github.com/RedSC1/taiyin-ephemeris),
-the C++ astronomy, ephemeris, traditional-calendar, and astrology core.
+Astronomy and Chinese calendar tools for Dart and Flutter, backed by the
+[Taiyin Ephemeris](https://github.com/RedSC1/taiyin-ephemeris) C++ engine.
+**Start offline on desktop:** calculate positions, find eclipses, and convert
+Chinese lunar dates without downloading ephemeris files. Load original
+NASA/JPL BSP/SPK or compressed OPM2 data when you need precision ephemerides.
 
-**Accuracy:** supported DE441/DE442-derived OPM2 products typically reconstruct
-their source ephemeris to about **0.001 arcsec**. Precision OPM2 or original
-NASA/JPL BSP/SPK data must be supplied separately; the package defaults to its
-built-in semi-analytical model when no precision source is loaded. Its
-body/epoch-dependent accuracy is documented separately in the
-[accuracy guide](packages/ephemeris/doc/accuracy-and-data.md). The OPM2 figure
-describes source reconstruction, not every final apparent position or event.
-
-This repository is a monorepo containing three separately published packages:
-
-- [`ephemeris`](packages/ephemeris/) — astronomy, time, positions, events,
-  eclipses, astrology, the Chinese calendar, and Ganzhi;
-- [`ephemeris_bazi`](packages/ephemeris_bazi/) — optional BaZi (八字)
-  extension;
-- [`ephemeris_ziwei`](packages/ephemeris_ziwei/) — optional Ziwei Doushu
-  (紫微斗数) extension and its default TOML rule profile.
-
-- GitHub repository: `dart-ephemeris`
-- pub.dev packages: `ephemeris`, `ephemeris_bazi`, `ephemeris_ziwei`
-- Dart imports: `package:ephemeris/ephemeris.dart` and the matching extension
-  libraries
+## Quick start on Dart Native
 
 ```sh
 dart pub add ephemeris
-dart pub add ephemeris_bazi   # optional
-dart pub add ephemeris_ziwei  # optional
 ```
 
-Version **1.1.0** adds the experimental Web backend while retaining the
-stability policy established in 1.0.0. Compatible
-1.x releases preserve public call signatures, result records, exception types,
-and context ownership rules. See the
-[compatibility policy](packages/ephemeris/doc/index.md#compatibility-policy).
-
-The packages load their bundled Taiyin native modules automatically on macOS
-arm64, Linux x64, and Windows x64. Ordinary users do not locate DLLs or shared
-libraries manually. The core package also bundles and automatically loads a
-2,057-star lite catalog covering all HIP members of the supported Chinese and
-western-zodiac line figures. Other Dart Native targets can supply compatible
-Taiyin modules explicitly. Version 1.1.0 also has an **experimental,
-partial Web backend** for async initialization, byte-loaded data, single/batch
-positions, time conversion, Chinese-calendar/four-pillar calculations,
-the eclipse API, and the BaZi/Ziwei extensions (including custom rule options).
-It does not yet expose the full native API on Web. See the
-[Web backend guide](packages/ephemeris/doc/web-backend.md). Web applications
-must deploy the matching Emscripten JS/Wasm assets explicitly; these large
-assets are not automatically bundled or downloaded by the package.
-
-## Quick start
-
-### Planetary positions
+Save this as `bin/quick_start.dart` and run `dart run bin/quick_start.dart`.
+It needs no external ephemeris files on the supported desktops. Greatest
+eclipse was on April 8 in UT1, already April 9 in China.
 
 ```dart
 import 'package:ephemeris/ephemeris.dart' as eph;
 
-final runtime = eph.Ephemeris.open();
-final context = runtime.createContext();
-final instantUt1 =
-    eph.Ut1JulianDate.fromDouble(2460409.25);
+void main() {
+  final context = eph.Ephemeris.open().createContext();
+  try {
+    // 2024-01-01, 00:00 UT1.
+    final start = eph.Ut1JulianDate.fromDouble(2460310.5);
+    final mars = context.position.atUt1(eph.Body.mars, start).value;
+    final eclipse = context.eclipses.nextSolarAtUt1(start).value;
+    final lunar = context.chineseCalendar
+        .fromSolar(const eph.SolarDate(year: 2024, month: 4, day: 9))
+        .value;
 
-final mars = context.position.atUt1(eph.Body.mars, instantUt1);
-final state = context.position.stateAtUt1(eph.Body.mars, instantUt1);
-
-print('Mars longitude/latitude/distance: ${mars.value.coordinates}');
-print('Mars Cartesian position (AU): ${state.value.positionAu}');
-print('Execution flags: ${mars.flags.values}');
+    print('Mars longitude: ${mars.coordinates.first.toStringAsFixed(2)}°');
+    final maximum = eclipse.maximum!.toDouble();
+    print('Next solar eclipse: JD(UT1) ${maximum.toStringAsFixed(3)}');
+    final lunarDate = '${lunar.year}-${lunar.month}-${lunar.day}';
+    print('Chinese lunar date (April 9 in China): $lunarDate');
+  } finally {
+    context.close();
+  }
+}
 ```
 
-The position service also accepts TT, TDB, UTC, explicit Delta-T, batch, and
-Cartesian-state requests. Successful native calls return Dart records with a
-`value` and `flags`; fatal statuses throw typed `EphemerisError` subclasses.
-Close contexts explicitly (normally with `try`/`finally`) in production code;
-the short examples below keep one context alive for readability.
+```text
+Mars longitude: 267.31°
+Next solar eclipse: JD(UT1) 2460409.262
+Chinese lunar date (April 9 in China): 2024-3-1
+```
+
+### What you can build
+
+- **Sky and eclipse tools:** planet and fixed-star positions, rise/set,
+  twilight, lunar phases, and global or local eclipses.
+- **Calendars and charts:** Chinese lunar dates, solar terms, Ganzhi, house
+  cusps, and sidereal positions. Install [BaZi](packages/ephemeris_bazi/) or
+  [Ziwei Doushu](packages/ephemeris_ziwei/) separately when you need them.
+- **Native applications:** typed Julian dates distinguish UT1 from other time
+  scales, result records carry calculation flags, and worker isolates can use
+  their own contexts.
+
+### What ships, and how accurate is it?
+
+| Planetary source | Major-body coverage | How to get it | Measured angular error |
+| --- | --- | --- | --- |
+| [Built-in semi-analytical model](https://github.com/RedSC1/taiyin-ephemeris/blob/v1.3.0/docs/semi_analytic_ephemeris.md) | Approx. astronomical years −6000 to +10000 | Default when no precision files are loaded | In 1600–2200 vs DE441: **0.0132–0.0364″ RMS** for Mercury through Neptune (heliocentric), **0.129″ RMS** for the Moon (geocentric) |
+| [DE442 OPM2](https://github.com/RedSC1/taiyin-ephemeris/blob/v1.3.0/docs/ephemeris_data_packages.md#bundled-de442-validation) | Approx. 1550–2650 | Separate download | Sampled maximum vs original DE442: **0.000368″** geocentric, **0.000258″** heliocentric |
+| [Full-range DE441 OPM2](https://github.com/RedSC1/taiyin-ephemeris/releases/tag/opm2-de441-full-v1) | Approx. 13,200 BCE to 17,191 CE | Separate download | [Sampled maximum](https://github.com/RedSC1/taiyin-ephemeris/blob/v1.3.0/docs/ephemeris_data_packages.md#full-range-validation-against-de441) vs original DE441: **0.003545″** geocentric |
+| Original JPL BSP/SPK | Depends on the kernel | Supply a kernel | Evaluated directly; no OPM2 compression step |
+
+These are geometric direction metrics, not accuracy bounds for final
+apparent positions or eclipse times. The semi-analytical row reports RMS on a
+modern grid; the OPM2 rows report sampled maxima over their product ranges.
+They are not a same-grid benchmark. See the [accuracy notes](packages/ephemeris/doc/accuracy-and-data.md)
+for body-specific and long-range results.
+
+### Built-in houses and fixed stars
+
+- **House cusps:** Release 1.1.0 includes Whole Sign, Equal, Porphyry,
+  Placidus, Koch, Regiomontanus, Campanus, Alcabitius, Polich/Page, and Morinus.
+  Version 1.3.0 adds Equal MC, Vehlow, Sripati, and Meridian (**14 total**).
+- **Astrology in 1.3.0:** [sidereal house cusps](https://github.com/RedSC1/taiyin-ephemeris/blob/v1.3.0/docs/astrology_houses.md#sidereal-house-cusps)
+  and **nine built-in ayanamshas**, including Lahiri, Fagan/Bradley, True Chitra,
+  True Revati, True Pushya, and True Mula.
+  [Geometric house placement](https://github.com/RedSC1/taiyin-ephemeris/blob/v1.3.0/docs/astrology_houses.md#geometric-house-placement)
+  is available for **eight** systems, separately from longitude-only placement.
+  Morinus uses its equatorial grid without the target’s ecliptic latitude.
+- **[Lite fixed-star catalog](packages/ephemeris/README.md#fixed-stars):** **2,057 entries, 12,242 aliases**, about
+  **0.56 MB**. Loaded automatically on Dart Native. It includes every HIP star used
+  in Stellarium’s Chinese and twelve Western zodiac line figures, with names
+  such as `角宿一` and `织女一`.
+
+Native libraries are bundled for macOS arm64, Linux x64, and Windows x64.
+The [experimental Web backend](packages/ephemeris/doc/web-backend.md) needs separately deployed JS/Wasm assets
+and does not yet expose fixed-star calculations or Western astrology.
+
+Version **1.3.0** uses matching Taiyin C++ 1.3.0 native libraries (C ABI 11).
+The new sidereal house cusps, geometric house placements, and ayanamsha APIs
+are Dart Native only.
+See the [compatibility policy](packages/ephemeris/doc/index.md#compatibility-policy).
+
+## More examples
+
+The snippets below assume you have an open `context` like the one above.
 
 ### Solar and lunar eclipses
 
@@ -127,6 +152,7 @@ Sidereal positions, ayanamsha models, house systems, precession, nutation, and
 lunar points are included in the core package:
 
 ```dart
+final instantUt1 = eph.Ut1JulianDate.fromDouble(2460409.25);
 context.configuration.setObserverLocation(
   const eph.ObserverLocation(
     longitudeDegrees: 118.582,
@@ -297,3 +323,11 @@ TAIYIN_ZIWEI_STRESS_CASES=10000 \
 Version 1.1.0's partial experimental Web backend is documented in the
 [support matrix](packages/ephemeris/doc/web-backend.md);
 it is not a claim that every native service or callback already works on Web.
+
+## License
+
+The original Dart bindings and documentation are licensed under
+[Apache-2.0](LICENSE). Each package ships its own `NOTICE` and keeps the
+license and attribution for its bundled native library under
+`lib/native/licenses/taiyin/`. Third-party material and data retain their
+original terms.

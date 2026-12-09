@@ -9,6 +9,9 @@ on:
 permissions:
   contents: read
 
+env:
+  TAIYIN_CORE_VERSION: "1.3.0"
+
 concurrency:
   group: native-integration-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -37,7 +40,7 @@ jobs:
         uses: actions/checkout@v6
         with:
           repository: RedSC1/taiyin-ephemeris
-          ref: v1.1.0 # Matching source release; compatible C ABI 11
+          ref: v${{ env.TAIYIN_CORE_VERSION }} # Public source tag; C ABI 11
           path: native-core
 
       - name: Set up Dart
@@ -69,17 +72,22 @@ jobs:
           cmake --build native-build --parallel 3 \
             --target taiyin taiyin_bazi taiyin_ziwei
           cmake --install native-build --prefix native-stage
+          cmake -S native -B callback-build -DCMAKE_BUILD_TYPE=Release \
+            -DDART_SDK="$DART_HOME" -DTAIYIN_INCLUDE_DIR="$PWD/native-core/include"
+          cmake --build callback-build --parallel 2
+          cmake --install callback-build --prefix native-stage
           strip -S -x \
             native-stage/lib/libtaiyin.11.0.0.dylib \
-            native-stage/lib/libtaiyin_bazi.1.1.0.dylib \
-            native-stage/lib/libtaiyin_ziwei.1.1.0.dylib
+            "native-stage/lib/libtaiyin_bazi.${TAIYIN_CORE_VERSION}.dylib" \
+            "native-stage/lib/libtaiyin_ziwei.${TAIYIN_CORE_VERSION}.dylib"
 
       - name: Build and install native modules (manylinux2014)
         if: runner.os == 'Linux'
         shell: bash
         run: |
-          docker run --rm \
+          docker run --rm -e TAIYIN_CORE_VERSION \
             -v "$GITHUB_WORKSPACE:/workspace" \
+            -v "$DART_HOME:/dart-sdk:ro" \
             -w /workspace \
             quay.io/pypa/manylinux2014_x86_64 \
             bash -euxo pipefail -c '
@@ -92,14 +100,18 @@ jobs:
               cmake --build native-build --parallel 3 \
                 --target taiyin taiyin_bazi taiyin_ziwei
               cmake --install native-build --prefix native-stage
+              cmake -S native -B callback-build -DCMAKE_BUILD_TYPE=Release \
+                -DDART_SDK=/dart-sdk -DTAIYIN_INCLUDE_DIR="$PWD/native-core/include"
+              cmake --build callback-build --parallel 2
+              cmake --install callback-build --prefix native-stage
               library="$(find native-stage -type f \
                 -name libtaiyin.so.11.0.0 -print -quit)"
               test -n "$library"
               stage_lib="$(dirname "$library")"
               strip --strip-unneeded \
                 "$stage_lib/libtaiyin.so.11.0.0" \
-                "$stage_lib/libtaiyin_bazi.so.1.1.0" \
-                "$stage_lib/libtaiyin_ziwei.so.1.1.0"
+                "$stage_lib/libtaiyin_bazi.so.$TAIYIN_CORE_VERSION" \
+                "$stage_lib/libtaiyin_ziwei.so.$TAIYIN_CORE_VERSION"
 
               max_glibc="$(
                 objdump -T "$stage_lib/libtaiyin.so.11.0.0" |
@@ -115,12 +127,17 @@ jobs:
               )"
               echo "maximum GLIBC requirement: $max_glibc"
               echo "maximum GLIBCXX requirement: $max_glibcxx"
+              callback_glibc="$(
+                objdump -T native-stage/lib/libtaiyin_dart_callbacks.so |
+                  sed -n "s/.*GLIBC_\\([0-9.]*\\).*/\\1/p" | sort -V | tail -1
+              )"
+              test "$(printf "%s\\n" "$callback_glibc" 2.17 | sort -V | tail -1)" = 2.17
               test "$(printf "%s\\n" "$max_glibc" 2.17 |
                 sort -V | tail -1)" = 2.17
               test "$(printf "%s\\n" "$max_glibcxx" 3.4.19 |
                 sort -V | tail -1)" = 3.4.19
             '
-          sudo chown -R "$(id -u):$(id -g)" native-build native-stage
+          sudo chown -R "$(id -u):$(id -g)" native-build callback-build native-stage
 
       - name: Build and install native modules (Windows)
         if: runner.os == 'Windows'
@@ -142,6 +159,13 @@ jobs:
           cp /mingw64/bin/libgcc_s_seh-1.dll ../native-stage/bin/
           cp /mingw64/bin/libstdc++-6.dll ../native-stage/bin/
           cp /mingw64/bin/libwinpthread-1.dll ../native-stage/bin/
+          cd ..
+          cmake -S native -B callback-build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++ \
+            -DDART_SDK="$(cygpath -m "$DART_HOME")" \
+            -DTAIYIN_INCLUDE_DIR="$(cygpath -m "$PWD/native-core/include")"
+          cmake --build callback-build --parallel 2
+          cmake --install callback-build --prefix native-stage
 
       - name: Configure native test paths (macOS)
         if: runner.os == 'macOS'
@@ -196,6 +220,8 @@ jobs:
         run: |
           cp -L native-stage/lib/libtaiyin.dylib \
             packages/ephemeris/lib/native/libtaiyin.dylib
+          cp -L native-stage/lib/libtaiyin_dart_callbacks.dylib \
+            packages/ephemeris/lib/native/libtaiyin_dart_callbacks.dylib
           cp -L native-stage/lib/libtaiyin_bazi.dylib \
             packages/ephemeris_bazi/lib/native/libtaiyin_bazi.dylib
           cp -L native-stage/lib/libtaiyin_ziwei.dylib \
@@ -208,6 +234,8 @@ jobs:
           library="$(find native-stage -type f -name libtaiyin.so.11.0.0 -print -quit)"
           stage="$(dirname "$library")"
           cp -L "$stage/libtaiyin.so" packages/ephemeris/lib/native/libtaiyin.so
+          cp -L native-stage/lib/libtaiyin_dart_callbacks.so \
+            packages/ephemeris/lib/native/libtaiyin_dart_callbacks.so
           cp -L "$stage/libtaiyin_bazi.so" \
             packages/ephemeris_bazi/lib/native/libtaiyin_bazi.so
           cp -L "$stage/libtaiyin_ziwei.so" \
@@ -218,6 +246,7 @@ jobs:
         shell: pwsh
         run: |
           Copy-Item native-stage/bin/taiyin.dll packages/ephemeris/lib/native/taiyin.dll -Force
+          Copy-Item native-stage/bin/taiyin_dart_callbacks.dll packages/ephemeris/lib/native/taiyin_dart_callbacks.dll -Force
           Copy-Item native-stage/bin/taiyin_bazi.dll packages/ephemeris_bazi/lib/native/taiyin_bazi.dll -Force
           Copy-Item native-stage/bin/taiyin_ziwei.dll packages/ephemeris_ziwei/lib/native/taiyin_ziwei.dll -Force
           Copy-Item native-stage/bin/libgcc_s_seh-1.dll packages/ephemeris/lib/native/libgcc_s_seh-1.dll -Force

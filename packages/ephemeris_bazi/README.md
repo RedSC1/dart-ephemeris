@@ -6,7 +6,7 @@ After `await Ephemeris.initialize(...)`, the same `context.bazi` calls work in
 the browser, including custom Shen Sha rules. Deploy the matching C++ JS/Wasm
 assets explicitly; the package does not bundle or download them automatically.
 
-**Version 1.1.0** follows the core package's
+**Version 1.3.0** follows the core package's
 [compatibility policy](../ephemeris/doc/index.md#compatibility-policy).
 
 BaZi (八字) extension bindings for the Taiyin ephemeris, part of the
@@ -119,3 +119,11 @@ libraryPath: '/path/to/bazi')`; the two overrides select different libraries.
 上下文会持有回调，请显式 close；不支持跨 isolate 共享回调句柄。
 删除模块后的新目录不再持有该模块回调；旧快照仍保持有效。自定义核心库路径
 用 `coreLibraryPath`，八字扩展库路径用 `libraryPath`，两者分开设置。
+
+## License
+
+The original Dart bindings and documentation are licensed under
+[Apache-2.0](LICENSE). Bundled native components, third-party material, and data
+retain their own license terms and attribution; see [NOTICE](NOTICE).
+The license and attribution for the pinned native modules are kept separately
+in [`lib/native/licenses/taiyin/`](lib/native/licenses/taiyin/).

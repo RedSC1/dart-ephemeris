@@ -5,6 +5,17 @@ const int taiyinBaziCapability = 1 << 16;
 const int taiyinGanzhiCalendarCapability = 1 << 17;
 const int taiyinZiweiCapability = 1 << 18;
 
+/// Additive symbols checked at the call site rather than at library open.
+/// This keeps the previously bundled ABI-11 library usable for existing APIs.
+const Set<String> taiyinOptionalAstrologySymbols = {
+  'taiyin_calc_sidereal_houses_ut',
+  'taiyin_calc_sidereal_houses_tt',
+  'taiyin_calc_house_position_from_ecliptic',
+  'taiyin_calc_house_position_geometric_ut',
+  'taiyin_calc_house_position_geometric_tt',
+  'taiyin_register_reference_epoch_ayanamsha_model',
+};
+
 /// Symbols required by the ABI-11 native baseline used by this package.
 ///
 /// Chinese-calendar symbols and every Ganzhi entry point are always exported

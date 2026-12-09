@@ -9,8 +9,8 @@ library.
 
 | | |
 |---|---|
-| Published source ref | public Taiyin tag `v1.1.0` |
-| Version | 1.1.0 |
+| Published source ref | public Taiyin tag `v1.3.0` |
+| Version | 1.3.0 |
 | C ABI | 11 |
 | Build | modular core (astronomy + Chinese calendar + Ganzhi) |
 | Platforms | macOS arm64, Linux x64, Windows x64 |
@@ -38,8 +38,12 @@ taiyin.dll        Windows x64
 The Windows distribution also keeps the MinGW-w64 compiler runtime DLLs beside
 `taiyin.dll`, so users do not need a GCC installation. Their GPLv3, GCC
 Runtime Library Exception, and winpthreads license notices are retained under
-`licenses/`. The native Taiyin and third-party attribution notice is shipped
-as the package-level `NOTICE` file.
+`licenses/`.
+
+The native license and attribution for the pinned modules are in
+[`licenses/taiyin/`](licenses/taiyin/). The stage tool replaces those files
+with the ones from the new native build; it does not change the binding's
+package-level `LICENSE` or `NOTICE`.
 
 When the native baseline changes, download the three artifacts produced by the
 `Native integration` workflow and stage them from the repository root:
@@ -52,6 +56,16 @@ Update the "Current baseline" table above with the new native source ref, versio
 ABI, and build, then update the tests to match any new behavior. Because a
 binary diff is opaque, the table is the record of what this file is — do not
 swap the file without updating it.
+
+### Custom evaluator companion
+
+The native integration workflow also builds the Dart callback companion
+(`libtaiyin_dart_callbacks.dylib`, `libtaiyin_dart_callbacks.so`, or
+`taiyin_dart_callbacks.dll`). This is used only when registering Dart-backed
+evaluators. The package loads it from this directory on bundled platforms.
+For a custom platform build, configure the repository's `native/` CMake
+project with `DART_SDK` and `TAIYIN_INCLUDE_DIR`, then set
+`TAIYIN_DART_CALLBACK_LIBRARY_PATH` to the built library.
 
 ## Testing against the baseline
 

@@ -101,17 +101,11 @@ final class CustomEvaluatorFailure implements Exception {
 /// Call [close] before discarding the registration. Closing first removes the
 /// native callback pointers and only then releases the Dart callbacks.
 final class CustomTargetRegistration {
-  CustomTargetRegistration._(
-    this.target,
-    this._nativeState,
-    this._position,
-    this._state,
-  );
+  CustomTargetRegistration._(this.target, this._nativeState, this._callback);
 
   final CustomTarget target;
   final _NativeLibraryState _nativeState;
-  final NativeCallable<taiyin_native_position_evaluator_fnFunction> _position;
-  final NativeCallable<taiyin_native_state_evaluator_fnFunction>? _state;
+  final _CallbackRegistration _callback;
   bool _closed = false;
 
   bool get isClosed => _closed;
@@ -140,8 +134,7 @@ final class CustomTargetRegistration {
     if (identical(_nativeState.customTargetRegistrations[target.id], this)) {
       _nativeState.customTargetRegistrations.remove(target.id);
     }
-    _state?.close();
-    _position.close();
+    _callback.close();
   }
 }
 
@@ -160,38 +153,41 @@ CustomTargetRegistration _registerCustomTarget(
     );
   }
 
-  NativeCallable<taiyin_native_position_evaluator_fnFunction>? positionCallable;
-  NativeCallable<taiyin_native_state_evaluator_fnFunction>? stateCallable;
+  final position = _customPositionHandler(positionEvaluator);
+  final state = stateEvaluator == null
+      ? null
+      : _customStateHandler(stateEvaluator);
+  final callback = _CallbackRegistration((request) {
+    return switch (request.ref.kind) {
+      0 => position(request),
+      1 => state?.call(request) ?? _taiyinErrorUnsupported,
+      _ => _taiyinErrorInternal,
+    };
+  });
   try {
-    positionCallable = _createCustomPositionCallable(positionEvaluator);
-    if (stateEvaluator != null) {
-      stateCallable = _createCustomStateCallable(stateEvaluator);
-    }
+    _checkStatus(
+      nativeState.bindings,
+      nativeState.bindings.taiyin_register_native_position_evaluator(
+        targetId,
+        callback.pointer<taiyin_native_position_evaluator_fnFunction>(
+          'taiyin_dart_position_callback',
+        ),
+        state == null
+            ? nullptr
+            : callback.pointer<taiyin_native_state_evaluator_fnFunction>(
+                'taiyin_dart_state_callback',
+              ),
+        callback.userData,
+      ),
+    );
   } catch (_) {
-    stateCallable?.close();
-    positionCallable?.close();
+    callback.close();
     rethrow;
   }
-
-  final registeredPosition = positionCallable;
-  final rawResult = nativeState.bindings
-      .taiyin_register_native_position_evaluator(
-        targetId,
-        registeredPosition.nativeFunction,
-        stateCallable?.nativeFunction ?? nullptr,
-        nullptr,
-      );
-  if (decodeNativeCallResult(rawResult).status != _taiyinStatusOk) {
-    stateCallable?.close();
-    registeredPosition.close();
-    _checkStatus(nativeState.bindings, rawResult);
-  }
-
   final registration = CustomTargetRegistration._(
     target,
     nativeState,
-    registeredPosition,
-    stateCallable,
+    callback,
   );
   nativeState.customTargetRegistrations[targetId] = registration;
   return registration;
@@ -207,148 +203,130 @@ void _closeCustomTargetRegistrationsAfterNativeClear(
   }
 }
 
-NativeCallable<taiyin_native_position_evaluator_fnFunction>
-_createCustomPositionCallable(CustomPositionEvaluator evaluator) {
-  final frozenEvaluator = evaluator;
-  final callable =
-      NativeCallable<
-        taiyin_native_position_evaluator_fnFunction
-      >.isolateGroupBound((
-        Pointer<taiyin_context> context,
-        int callbackTargetId,
-        Pointer<taiyin_split_julian_date> jdTdb,
-        Pointer<taiyin_split_julian_date> jdTt,
-        int flags,
-        Pointer<Double> output,
-        Pointer<taiyin_ephemeris_diagnostic> diagnostic,
-        Pointer<Void> userData,
-      ) {
-        if (output == nullptr) return _taiyinErrorInvalidArgument;
+_DartEvaluator _customPositionHandler(CustomPositionEvaluator evaluator) =>
+    (pointer) {
+      final data = pointer.ref;
+      final callbackTargetId = data.targetId;
+      final flags = data.flags;
+      final jdTdb = data.first.cast<taiyin_split_julian_date>();
+      final jdTt = data.second.cast<taiyin_split_julian_date>();
+      final output = data.output.cast<Double>();
+      final diagnostic = data.diagnostic.cast<taiyin_ephemeris_diagnostic>();
+      if (output == nullptr) return _taiyinErrorInvalidArgument;
+      for (var index = 0; index < 6; index++) {
+        output[index] = 0;
+      }
+      final requestScope = _CustomTargetRequestScope();
+      try {
+        final values = evaluator(
+          CustomTargetRequest._(
+            target: CustomTarget(callbackTargetId),
+            julianDateTdb: readJulianDate<TdbScale>(jdTdb.ref),
+            julianDateTt: readJulianDate<TtScale>(jdTt.ref),
+            rawFlags: flags,
+            scope: requestScope,
+          ),
+        );
+        if (values.length != 6 || values.any((value) => !value.isFinite)) {
+          _finishCustomDiagnostic(
+            diagnostic,
+            _taiyinErrorInvalidArgument,
+            callbackTargetId,
+            readJulianDate<TdbScale>(jdTdb.ref),
+          );
+          return _taiyinErrorInvalidArgument;
+        }
         for (var index = 0; index < 6; index++) {
-          output[index] = 0;
+          output[index] = values[index];
         }
-        final requestScope = _CustomTargetRequestScope();
-        try {
-          final values = frozenEvaluator(
-            CustomTargetRequest._(
-              target: CustomTarget(callbackTargetId),
-              julianDateTdb: readJulianDate<TdbScale>(jdTdb.ref),
-              julianDateTt: readJulianDate<TtScale>(jdTt.ref),
-              rawFlags: flags,
-              scope: requestScope,
-            ),
-          );
-          if (values.length != 6 || values.any((value) => !value.isFinite)) {
-            _finishCustomDiagnostic(
-              diagnostic,
-              _taiyinErrorInvalidArgument,
-              callbackTargetId,
-              readJulianDate<TdbScale>(jdTdb.ref),
-            );
-            return _taiyinErrorInvalidArgument;
-          }
-          for (var index = 0; index < 6; index++) {
-            output[index] = values[index];
-          }
-          _finishCustomDiagnostic(
-            diagnostic,
-            _taiyinStatusOk,
-            callbackTargetId,
-            readJulianDate<TdbScale>(jdTdb.ref),
-          );
-          return _taiyinStatusOk;
-        } on CustomEvaluatorFailure catch (error) {
-          final status = error.status;
-          _finishCustomDiagnostic(
-            diagnostic,
-            status,
-            callbackTargetId,
-            readJulianDate<TdbScale>(jdTdb.ref),
-          );
-          return status;
-        } catch (_) {
-          _finishCustomDiagnostic(
-            diagnostic,
-            _taiyinErrorInternal,
-            callbackTargetId,
-            readJulianDate<TdbScale>(jdTdb.ref),
-          );
-          return _taiyinErrorInternal;
-        } finally {
-          requestScope.invalidate();
-        }
-      }, exceptionalReturn: _taiyinErrorInternal);
-  return callable;
-}
+        _finishCustomDiagnostic(
+          diagnostic,
+          _taiyinStatusOk,
+          callbackTargetId,
+          readJulianDate<TdbScale>(jdTdb.ref),
+        );
+        return _taiyinStatusOk;
+      } on CustomEvaluatorFailure catch (error) {
+        final status = error.status;
+        _finishCustomDiagnostic(
+          diagnostic,
+          status,
+          callbackTargetId,
+          readJulianDate<TdbScale>(jdTdb.ref),
+        );
+        return status;
+      } catch (_) {
+        _finishCustomDiagnostic(
+          diagnostic,
+          _taiyinErrorInternal,
+          callbackTargetId,
+          readJulianDate<TdbScale>(jdTdb.ref),
+        );
+        return _taiyinErrorInternal;
+      } finally {
+        requestScope.invalidate();
+      }
+    };
 
-NativeCallable<taiyin_native_state_evaluator_fnFunction>
-_createCustomStateCallable(CustomStateEvaluator evaluator) {
-  final frozenEvaluator = evaluator;
-  final callable =
-      NativeCallable<
-        taiyin_native_state_evaluator_fnFunction
-      >.isolateGroupBound((
-        Pointer<taiyin_context> context,
-        int callbackTargetId,
-        Pointer<taiyin_split_julian_date> jdTdb,
-        Pointer<taiyin_split_julian_date> jdTt,
-        int flags,
-        Pointer<taiyin_cartesian_state> output,
-        Pointer<taiyin_ephemeris_diagnostic> diagnostic,
-        Pointer<Void> userData,
-      ) {
-        if (output == nullptr) return _taiyinErrorInvalidArgument;
-        final requestScope = _CustomTargetRequestScope();
-        try {
-          final state = frozenEvaluator(
-            CustomTargetRequest._(
-              target: CustomTarget(callbackTargetId),
-              julianDateTdb: readJulianDate<TdbScale>(jdTdb.ref),
-              julianDateTt: readJulianDate<TtScale>(jdTt.ref),
-              rawFlags: flags,
-              scope: requestScope,
-            ),
-          );
-          if (!_isFiniteCustomState(state)) {
-            _finishCustomDiagnostic(
-              diagnostic,
-              _taiyinErrorInvalidArgument,
-              callbackTargetId,
-              readJulianDate<TdbScale>(jdTdb.ref),
-            );
-            return _taiyinErrorInvalidArgument;
-          }
-          _writeCustomState(output, state);
+_DartEvaluator _customStateHandler(CustomStateEvaluator evaluator) =>
+    (pointer) {
+      final data = pointer.ref;
+      final callbackTargetId = data.targetId;
+      final flags = data.flags;
+      final jdTdb = data.first.cast<taiyin_split_julian_date>();
+      final jdTt = data.second.cast<taiyin_split_julian_date>();
+      final output = data.output.cast<taiyin_cartesian_state>();
+      final diagnostic = data.diagnostic.cast<taiyin_ephemeris_diagnostic>();
+      if (output == nullptr) return _taiyinErrorInvalidArgument;
+      final requestScope = _CustomTargetRequestScope();
+      try {
+        final state = evaluator(
+          CustomTargetRequest._(
+            target: CustomTarget(callbackTargetId),
+            julianDateTdb: readJulianDate<TdbScale>(jdTdb.ref),
+            julianDateTt: readJulianDate<TtScale>(jdTt.ref),
+            rawFlags: flags,
+            scope: requestScope,
+          ),
+        );
+        if (!_isFiniteCustomState(state)) {
           _finishCustomDiagnostic(
             diagnostic,
-            _taiyinStatusOk,
+            _taiyinErrorInvalidArgument,
             callbackTargetId,
             readJulianDate<TdbScale>(jdTdb.ref),
           );
-          return _taiyinStatusOk;
-        } on CustomEvaluatorFailure catch (error) {
-          final status = error.status;
-          _finishCustomDiagnostic(
-            diagnostic,
-            status,
-            callbackTargetId,
-            readJulianDate<TdbScale>(jdTdb.ref),
-          );
-          return status;
-        } catch (_) {
-          _finishCustomDiagnostic(
-            diagnostic,
-            _taiyinErrorInternal,
-            callbackTargetId,
-            readJulianDate<TdbScale>(jdTdb.ref),
-          );
-          return _taiyinErrorInternal;
-        } finally {
-          requestScope.invalidate();
+          return _taiyinErrorInvalidArgument;
         }
-      }, exceptionalReturn: _taiyinErrorInternal);
-  return callable;
-}
+        _writeCustomState(output, state);
+        _finishCustomDiagnostic(
+          diagnostic,
+          _taiyinStatusOk,
+          callbackTargetId,
+          readJulianDate<TdbScale>(jdTdb.ref),
+        );
+        return _taiyinStatusOk;
+      } on CustomEvaluatorFailure catch (error) {
+        final status = error.status;
+        _finishCustomDiagnostic(
+          diagnostic,
+          status,
+          callbackTargetId,
+          readJulianDate<TdbScale>(jdTdb.ref),
+        );
+        return status;
+      } catch (_) {
+        _finishCustomDiagnostic(
+          diagnostic,
+          _taiyinErrorInternal,
+          callbackTargetId,
+          readJulianDate<TdbScale>(jdTdb.ref),
+        );
+        return _taiyinErrorInternal;
+      } finally {
+        requestScope.invalidate();
+      }
+    };
 
 void _finishCustomDiagnostic(
   Pointer<taiyin_ephemeris_diagnostic> diagnostic,

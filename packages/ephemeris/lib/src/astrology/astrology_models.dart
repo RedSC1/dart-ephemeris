@@ -15,7 +15,10 @@ enum Ayanamsha implements AyanamshaModel {
   raman(3),
   krishnamurti(5),
   galacticCenter0Sagittarius(17),
-  trueChitra(27);
+  trueChitra(27),
+  trueRevati(28),
+  truePushya(29),
+  trueMula(35);
 
   const Ayanamsha(this.id);
 
@@ -239,7 +242,11 @@ enum HouseSystem implements HouseSystemModel {
   campanus(6),
   alcabitius(7),
   polichPage(8),
-  morinus(9);
+  morinus(9),
+  equalMc(10),
+  vehlow(11),
+  sripati(12),
+  meridian(13);
 
   const HouseSystem(this.id);
 

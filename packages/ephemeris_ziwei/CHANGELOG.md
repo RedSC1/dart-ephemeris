@@ -1,3 +1,9 @@
+## 1.3.0
+
+- License the original Dart binding and documentation under Apache-2.0.
+  Ship the matching Taiyin 1.3.0 native build and its separate native and
+  third-party notices.
+
 ## 1.1.0
 
 - Require `ephemeris ^1.1.0` and rebuild the native module from Taiyin `v1.1.0`.

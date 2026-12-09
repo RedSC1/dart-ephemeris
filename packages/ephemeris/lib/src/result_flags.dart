@@ -19,7 +19,10 @@ enum ResultFlag {
   historicalCalendarRulesApplied(1 << 5),
 
   /// Historical solar-term rules affected a Ganzhi pillar calculation.
-  historicalPillarTermsApplied(1 << 6);
+  historicalPillarTermsApplied(1 << 6),
+
+  /// Koch placement used a limiting arc instead of a real horizon crossing.
+  kochApprox(1 << 7);
 
   const ResultFlag(this.mask);
 
