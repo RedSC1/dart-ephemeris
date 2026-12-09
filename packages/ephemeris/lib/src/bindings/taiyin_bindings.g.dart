@@ -1423,6 +1423,94 @@ class TaiyinBindings {
         )
       >();
 
+  int taiyin_calc_sidereal_houses_ut(
+    ffi.Pointer<taiyin_context> context,
+    ffi.Pointer<taiyin_split_julian_date> jd_ut,
+    int house_system_id,
+    int ayanamsha_id,
+    int sidereal_flags,
+    ffi.Pointer<taiyin_house_result> out,
+  ) {
+    return _taiyin_calc_sidereal_houses_ut(
+      context,
+      jd_ut,
+      house_system_id,
+      ayanamsha_id,
+      sidereal_flags,
+      out,
+    );
+  }
+
+  late final _taiyin_calc_sidereal_houses_utPtr =
+      _lookup<
+        ffi.NativeFunction<
+          taiyin_call_result Function(
+            ffi.Pointer<taiyin_context>,
+            ffi.Pointer<taiyin_split_julian_date>,
+            ffi.Int32,
+            ffi.Int32,
+            ffi.Uint64,
+            ffi.Pointer<taiyin_house_result>,
+          )
+        >
+      >('taiyin_calc_sidereal_houses_ut');
+  late final _taiyin_calc_sidereal_houses_ut =
+      _taiyin_calc_sidereal_houses_utPtr
+          .asFunction<
+            int Function(
+              ffi.Pointer<taiyin_context>,
+              ffi.Pointer<taiyin_split_julian_date>,
+              int,
+              int,
+              int,
+              ffi.Pointer<taiyin_house_result>,
+            )
+          >();
+
+  int taiyin_calc_sidereal_houses_tt(
+    ffi.Pointer<taiyin_context> context,
+    ffi.Pointer<taiyin_split_julian_date> jd_tt,
+    int house_system_id,
+    int ayanamsha_id,
+    int sidereal_flags,
+    ffi.Pointer<taiyin_house_result> out,
+  ) {
+    return _taiyin_calc_sidereal_houses_tt(
+      context,
+      jd_tt,
+      house_system_id,
+      ayanamsha_id,
+      sidereal_flags,
+      out,
+    );
+  }
+
+  late final _taiyin_calc_sidereal_houses_ttPtr =
+      _lookup<
+        ffi.NativeFunction<
+          taiyin_call_result Function(
+            ffi.Pointer<taiyin_context>,
+            ffi.Pointer<taiyin_split_julian_date>,
+            ffi.Int32,
+            ffi.Int32,
+            ffi.Uint64,
+            ffi.Pointer<taiyin_house_result>,
+          )
+        >
+      >('taiyin_calc_sidereal_houses_tt');
+  late final _taiyin_calc_sidereal_houses_tt =
+      _taiyin_calc_sidereal_houses_ttPtr
+          .asFunction<
+            int Function(
+              ffi.Pointer<taiyin_context>,
+              ffi.Pointer<taiyin_split_julian_date>,
+              int,
+              int,
+              int,
+              ffi.Pointer<taiyin_house_result>,
+            )
+          >();
+
   int taiyin_calc_house_position_from_longitude(
     ffi.Pointer<taiyin_house_result> houses,
     double ecliptic_longitude_rad,
@@ -1451,6 +1539,154 @@ class TaiyinBindings {
             int Function(
               ffi.Pointer<taiyin_house_result>,
               double,
+              ffi.Pointer<taiyin_house_position_result>,
+            )
+          >();
+
+  int taiyin_calc_house_position_from_ecliptic(
+    double armc_rad,
+    double observer_latitude_rad,
+    double true_obliquity_rad,
+    int house_system_id,
+    double ecliptic_longitude_rad,
+    double ecliptic_latitude_rad,
+    int options,
+    ffi.Pointer<taiyin_house_position_result> out,
+  ) {
+    return _taiyin_calc_house_position_from_ecliptic(
+      armc_rad,
+      observer_latitude_rad,
+      true_obliquity_rad,
+      house_system_id,
+      ecliptic_longitude_rad,
+      ecliptic_latitude_rad,
+      options,
+      out,
+    );
+  }
+
+  late final _taiyin_calc_house_position_from_eclipticPtr =
+      _lookup<
+        ffi.NativeFunction<
+          taiyin_call_result Function(
+            ffi.Double,
+            ffi.Double,
+            ffi.Double,
+            ffi.Int32,
+            ffi.Double,
+            ffi.Double,
+            ffi.Uint32,
+            ffi.Pointer<taiyin_house_position_result>,
+          )
+        >
+      >('taiyin_calc_house_position_from_ecliptic');
+  late final _taiyin_calc_house_position_from_ecliptic =
+      _taiyin_calc_house_position_from_eclipticPtr
+          .asFunction<
+            int Function(
+              double,
+              double,
+              double,
+              int,
+              double,
+              double,
+              int,
+              ffi.Pointer<taiyin_house_position_result>,
+            )
+          >();
+
+  int taiyin_calc_house_position_geometric_ut(
+    ffi.Pointer<taiyin_context> context,
+    ffi.Pointer<taiyin_split_julian_date> jd_ut,
+    int house_system_id,
+    double ecliptic_longitude_rad,
+    double ecliptic_latitude_rad,
+    int options,
+    ffi.Pointer<taiyin_house_position_result> out,
+  ) {
+    return _taiyin_calc_house_position_geometric_ut(
+      context,
+      jd_ut,
+      house_system_id,
+      ecliptic_longitude_rad,
+      ecliptic_latitude_rad,
+      options,
+      out,
+    );
+  }
+
+  late final _taiyin_calc_house_position_geometric_utPtr =
+      _lookup<
+        ffi.NativeFunction<
+          taiyin_call_result Function(
+            ffi.Pointer<taiyin_context>,
+            ffi.Pointer<taiyin_split_julian_date>,
+            ffi.Int32,
+            ffi.Double,
+            ffi.Double,
+            ffi.Uint32,
+            ffi.Pointer<taiyin_house_position_result>,
+          )
+        >
+      >('taiyin_calc_house_position_geometric_ut');
+  late final _taiyin_calc_house_position_geometric_ut =
+      _taiyin_calc_house_position_geometric_utPtr
+          .asFunction<
+            int Function(
+              ffi.Pointer<taiyin_context>,
+              ffi.Pointer<taiyin_split_julian_date>,
+              int,
+              double,
+              double,
+              int,
+              ffi.Pointer<taiyin_house_position_result>,
+            )
+          >();
+
+  int taiyin_calc_house_position_geometric_tt(
+    ffi.Pointer<taiyin_context> context,
+    ffi.Pointer<taiyin_split_julian_date> jd_tt,
+    int house_system_id,
+    double ecliptic_longitude_rad,
+    double ecliptic_latitude_rad,
+    int options,
+    ffi.Pointer<taiyin_house_position_result> out,
+  ) {
+    return _taiyin_calc_house_position_geometric_tt(
+      context,
+      jd_tt,
+      house_system_id,
+      ecliptic_longitude_rad,
+      ecliptic_latitude_rad,
+      options,
+      out,
+    );
+  }
+
+  late final _taiyin_calc_house_position_geometric_ttPtr =
+      _lookup<
+        ffi.NativeFunction<
+          taiyin_call_result Function(
+            ffi.Pointer<taiyin_context>,
+            ffi.Pointer<taiyin_split_julian_date>,
+            ffi.Int32,
+            ffi.Double,
+            ffi.Double,
+            ffi.Uint32,
+            ffi.Pointer<taiyin_house_position_result>,
+          )
+        >
+      >('taiyin_calc_house_position_geometric_tt');
+  late final _taiyin_calc_house_position_geometric_tt =
+      _taiyin_calc_house_position_geometric_ttPtr
+          .asFunction<
+            int Function(
+              ffi.Pointer<taiyin_context>,
+              ffi.Pointer<taiyin_split_julian_date>,
+              int,
+              double,
+              double,
+              int,
               ffi.Pointer<taiyin_house_position_result>,
             )
           >();
@@ -1521,6 +1757,42 @@ class TaiyinBindings {
               taiyin_ayanamsha_evaluator_fn,
               int,
               ffi.Pointer<ffi.Void>,
+            )
+          >();
+
+  int taiyin_register_reference_epoch_ayanamsha_model(
+    int model_id,
+    ffi.Pointer<taiyin_split_julian_date> reference_jd_tt,
+    double mean_offset_rad,
+    ffi.Pointer<ffi.Uint64> out_registration_token,
+  ) {
+    return _taiyin_register_reference_epoch_ayanamsha_model(
+      model_id,
+      reference_jd_tt,
+      mean_offset_rad,
+      out_registration_token,
+    );
+  }
+
+  late final _taiyin_register_reference_epoch_ayanamsha_modelPtr =
+      _lookup<
+        ffi.NativeFunction<
+          taiyin_call_result Function(
+            ffi.Int32,
+            ffi.Pointer<taiyin_split_julian_date>,
+            ffi.Double,
+            ffi.Pointer<ffi.Uint64>,
+          )
+        >
+      >('taiyin_register_reference_epoch_ayanamsha_model');
+  late final _taiyin_register_reference_epoch_ayanamsha_model =
+      _taiyin_register_reference_epoch_ayanamsha_modelPtr
+          .asFunction<
+            int Function(
+              int,
+              ffi.Pointer<taiyin_split_julian_date>,
+              double,
+              ffi.Pointer<ffi.Uint64>,
             )
           >();
 
@@ -11781,6 +12053,86 @@ class TaiyinBindings {
             )
           >();
 
+  void taiyin_bazi_reverse_request_init(
+    ffi.Pointer<taiyin_bazi_reverse_request> arg0,
+  ) {
+    return _taiyin_bazi_reverse_request_init(arg0);
+  }
+
+  late final _taiyin_bazi_reverse_request_initPtr =
+      _lookup<
+        ffi.NativeFunction<
+          ffi.Void Function(ffi.Pointer<taiyin_bazi_reverse_request>)
+        >
+      >('taiyin_bazi_reverse_request_init');
+  late final _taiyin_bazi_reverse_request_init =
+      _taiyin_bazi_reverse_request_initPtr
+          .asFunction<
+            void Function(ffi.Pointer<taiyin_bazi_reverse_request>)
+          >();
+
+  void taiyin_bazi_reverse_candidate_init(
+    ffi.Pointer<taiyin_bazi_reverse_candidate> arg0,
+  ) {
+    return _taiyin_bazi_reverse_candidate_init(arg0);
+  }
+
+  late final _taiyin_bazi_reverse_candidate_initPtr =
+      _lookup<
+        ffi.NativeFunction<
+          ffi.Void Function(ffi.Pointer<taiyin_bazi_reverse_candidate>)
+        >
+      >('taiyin_bazi_reverse_candidate_init');
+  late final _taiyin_bazi_reverse_candidate_init =
+      _taiyin_bazi_reverse_candidate_initPtr
+          .asFunction<
+            void Function(ffi.Pointer<taiyin_bazi_reverse_candidate>)
+          >();
+
+  int taiyin_bazi_reverse_lookup_at_ut1(
+    ffi.Pointer<taiyin_chinese_calendar_context> arg0,
+    ffi.Pointer<taiyin_bazi_reverse_request> arg1,
+    ffi.Pointer<taiyin_bazi_reverse_candidate> out,
+    int capacity,
+    ffi.Pointer<ffi.Size> out_count,
+    ffi.Pointer<taiyin_ephemeris_diagnostic> diagnostic,
+  ) {
+    return _taiyin_bazi_reverse_lookup_at_ut1(
+      arg0,
+      arg1,
+      out,
+      capacity,
+      out_count,
+      diagnostic,
+    );
+  }
+
+  late final _taiyin_bazi_reverse_lookup_at_ut1Ptr =
+      _lookup<
+        ffi.NativeFunction<
+          taiyin_call_result Function(
+            ffi.Pointer<taiyin_chinese_calendar_context>,
+            ffi.Pointer<taiyin_bazi_reverse_request>,
+            ffi.Pointer<taiyin_bazi_reverse_candidate>,
+            ffi.Size,
+            ffi.Pointer<ffi.Size>,
+            ffi.Pointer<taiyin_ephemeris_diagnostic>,
+          )
+        >
+      >('taiyin_bazi_reverse_lookup_at_ut1');
+  late final _taiyin_bazi_reverse_lookup_at_ut1 =
+      _taiyin_bazi_reverse_lookup_at_ut1Ptr
+          .asFunction<
+            int Function(
+              ffi.Pointer<taiyin_chinese_calendar_context>,
+              ffi.Pointer<taiyin_bazi_reverse_request>,
+              ffi.Pointer<taiyin_bazi_reverse_candidate>,
+              int,
+              ffi.Pointer<ffi.Size>,
+              ffi.Pointer<taiyin_ephemeris_diagnostic>,
+            )
+          >();
+
   void taiyin_bazi_context_config_init(
     ffi.Pointer<taiyin_bazi_context_config> value,
   ) {
@@ -15180,6 +15532,7 @@ sealed class taiyin_result_flag {
   static const TAIYIN_RESULT_FLAG_HISTORICAL_EVENT_ASSIGNMENT_APPLIED = 16;
   static const TAIYIN_RESULT_FLAG_HISTORICAL_CALENDAR_RULES_APPLIED = 32;
   static const TAIYIN_RESULT_FLAG_HISTORICAL_PILLAR_TERMS_APPLIED = 64;
+  static const TAIYIN_RESULT_FLAG_KOCH_APPROX = 128;
 }
 
 final class taiyin_split_julian_date extends ffi.Struct {
@@ -15523,6 +15876,9 @@ sealed class taiyin_ayanamsha_id {
   static const TAIYIN_C_AYANAMSHA_KRISHNAMURTI = 5;
   static const TAIYIN_C_AYANAMSHA_GALACTIC_CENTER_0_SAGITTARIUS = 17;
   static const TAIYIN_C_AYANAMSHA_TRUE_CHITRA = 27;
+  static const TAIYIN_C_AYANAMSHA_TRUE_REVATI = 28;
+  static const TAIYIN_C_AYANAMSHA_TRUE_PUSHYA = 29;
+  static const TAIYIN_C_AYANAMSHA_TRUE_MULA = 35;
 }
 
 sealed class taiyin_sidereal_coordinate_frame {
@@ -15545,12 +15901,20 @@ sealed class taiyin_house_system_id {
   static const TAIYIN_C_HOUSE_SYSTEM_ALCABITIUS = 7;
   static const TAIYIN_C_HOUSE_SYSTEM_POLICH_PAGE = 8;
   static const TAIYIN_C_HOUSE_SYSTEM_MORINUS = 9;
+  static const TAIYIN_C_HOUSE_SYSTEM_EQUAL_MC = 10;
+  static const TAIYIN_C_HOUSE_SYSTEM_VEHLOW = 11;
+  static const TAIYIN_C_HOUSE_SYSTEM_SRIPATI = 12;
+  static const TAIYIN_C_HOUSE_SYSTEM_MERIDIAN = 13;
 }
 
 sealed class taiyin_house_result_flags {
   static const TAIYIN_C_HOUSE_RESULT_USED_FALLBACK = 1;
   static const TAIYIN_C_HOUSE_RESULT_FALLBACK_PORPHYRY = 2;
   static const TAIYIN_C_HOUSE_RESULT_SPEED_UNAVAILABLE = 4;
+}
+
+sealed class taiyin_house_position_options {
+  static const TAIYIN_C_HOUSE_POSITION_ALLOW_KOCH_APPROX = 1;
 }
 
 sealed class taiyin_lunar_node_kind {
@@ -18515,6 +18879,47 @@ final class taiyin_bazi_xiaoyun extends ffi.Struct {
 
   @ffi.Array.multi([3])
   external ffi.Array<ffi.Uint8> reserved;
+}
+
+sealed class taiyin_bazi_clock_mode {
+  static const TAIYIN_BAZI_CLOCK_FIXED_OFFSET = 0;
+  static const TAIYIN_BAZI_CLOCK_MEAN_SOLAR = 1;
+  static const TAIYIN_BAZI_CLOCK_APPARENT_SOLAR = 2;
+}
+
+final class taiyin_bazi_reverse_request extends ffi.Struct {
+  @ffi.Uint32()
+  external int struct_size;
+
+  external taiyin_split_julian_date start_jd_ut1;
+
+  external taiyin_split_julian_date end_jd_ut1;
+
+  external taiyin_ganzhi_four_pillars pillars;
+
+  @ffi.Int32()
+  external int rat_hour_mode;
+
+  @ffi.Int32()
+  external int clock_mode;
+
+  @ffi.Double()
+  external double longitude_rad;
+}
+
+final class taiyin_bazi_reverse_candidate extends ffi.Struct {
+  @ffi.Uint32()
+  external int struct_size;
+
+  external taiyin_split_julian_date start_jd_ut1;
+
+  external taiyin_split_julian_date end_jd_ut1;
+
+  external taiyin_calendar_datetime start_virtual_time;
+
+  external taiyin_calendar_datetime end_virtual_time;
+
+  external taiyin_ganzhi_four_pillars pillars;
 }
 
 final class taiyin_bazi_renyuan_siling_segment extends ffi.Struct {

@@ -66,10 +66,10 @@ final class CustomHouseSystemRequest {
 typedef CustomHouseSystemEvaluator =
     List<double> Function(CustomHouseSystemRequest request);
 
-/// Owns one process-wide Dart-backed custom ayanamsha registration.
+/// Owns one process-wide custom ayanamsha registration.
 ///
 /// Call [close] before discarding the registration. Closing first removes the
-/// native callback pointer and only then releases the Dart callback.
+/// native registration and only then releases its Dart callback, if any.
 final class CustomAyanamshaRegistration {
   CustomAyanamshaRegistration._(
     this.model,
@@ -80,7 +80,7 @@ final class CustomAyanamshaRegistration {
 
   final CustomAyanamshaModel model;
   final _NativeLibraryState _nativeState;
-  final NativeCallable<taiyin_ayanamsha_evaluator_fnFunction> _callable;
+  final NativeCallable<taiyin_ayanamsha_evaluator_fnFunction>? _callable;
   final int _registrationToken;
   bool _closed = false;
 
@@ -113,7 +113,7 @@ final class CustomAyanamshaRegistration {
     if (identical(_nativeState.customAyanamshaRegistrations[model.id], this)) {
       _nativeState.customAyanamshaRegistrations.remove(model.id);
     }
-    _callable.close();
+    _callable?.close();
   }
 }
 
@@ -218,6 +218,49 @@ CustomAyanamshaRegistration _registerCustomAyanamshaModel(
     model,
     nativeState,
     callable,
+    registrationToken,
+  );
+  nativeState.customAyanamshaRegistrations[model.id] = registration;
+  return registration;
+}
+
+CustomAyanamshaRegistration _registerReferenceEpochAyanamshaModel(
+  _NativeLibraryState nativeState,
+  int modelId,
+  JulianDate<TtScale> referenceTt,
+  double meanOffsetRadians,
+) {
+  final model = CustomAyanamshaModel(modelId);
+  if (nativeState.customAyanamshaRegistrations.containsKey(model.id)) {
+    throw ArgumentError.value(modelId, 'modelId', 'is already registered');
+  }
+  if (!meanOffsetRadians.isFinite) {
+    throw ArgumentError.value(
+      meanOffsetRadians,
+      'meanOffsetRadians',
+      'must be finite',
+    );
+  }
+  final registrationToken = using((arena) {
+    final outToken = arena<Uint64>();
+    _checkStatus(
+      nativeState.bindings,
+      nativeState.bindings.taiyin_register_reference_epoch_ayanamsha_model(
+        model.id,
+        writeJulianDate(arena, referenceTt),
+        meanOffsetRadians,
+        outToken,
+      ),
+    );
+    return outToken.value;
+  });
+  if (registrationToken == 0) {
+    throw StateError('Taiyin returned an invalid custom ayanamsha token.');
+  }
+  final registration = CustomAyanamshaRegistration._(
+    model,
+    nativeState,
+    null,
     registrationToken,
   );
   nativeState.customAyanamshaRegistrations[model.id] = registration;

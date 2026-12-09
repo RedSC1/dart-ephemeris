@@ -123,18 +123,25 @@ void main() {
       );
     });
 
-    test('required ABI-11 set covers every directly invoked core symbol', () {
+    test('ABI-11 calls are covered by required or feature-gated symbols', () {
+      final directSymbols = _directlyReferencedNativeSymbols();
       final missing =
-          _directlyReferencedNativeSymbols()
+          directSymbols
               .difference(taiyinRequiredAbi9Symbols)
+              .difference(taiyinOptionalAstrologySymbols)
               .toList()
             ..sort();
       expect(
         missing,
         isEmpty,
         reason:
-            'Every generated-binding call must be validated when the native '
-            'library is opened, before a later lazy symbol lookup can fail.',
+            'Every generated-binding call must check its symbol either when '
+            'opening the library or when using an additive feature.',
+      );
+      expect(taiyinOptionalAstrologySymbols.difference(directSymbols), isEmpty);
+      expect(
+        taiyinOptionalAstrologySymbols.intersection(taiyinRequiredAbi9Symbols),
+        isEmpty,
       );
     });
 

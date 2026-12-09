@@ -1,3 +1,13 @@
+## Unreleased
+
+- Build and test against public Taiyin C++ `v1.3.0` (C ABI 11).
+- Add Equal MC, Vehlow, Sripati, Meridian, True Revati, True Pushya and
+  True Mula to the native astrology API. Add sidereal house cusps,
+  geometric placement, per-call Koch approximation warnings, and custom
+  TT-reference ayanamsha registration without callbacks.
+- These additions are Native-only. Bundled 1.1.0 binaries have not yet
+  been replaced.
+
 ## 1.1.0
 
 - Rebuild native modules against Taiyin `v1.1.0` (compatible C ABI 11).

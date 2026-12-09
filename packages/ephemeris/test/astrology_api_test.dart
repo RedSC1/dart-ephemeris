@@ -120,17 +120,205 @@ void main() {
     () {
       late Ephemeris runtime;
       late EphemerisContext context;
+      late bool hasExtendedAstrology;
       final tt = JulianDate<TtScale>.fromDouble(2460409.0);
       final ut1 = JulianDate<Ut1Scale>.fromDouble(2460311.0);
 
       setUp(() {
         runtime = Ephemeris.open(libraryPath: libraryPath);
         context = runtime.createContext();
+        hasExtendedAstrology = DynamicLibrary.open(
+          libraryPath,
+        ).providesSymbol('taiyin_calc_sidereal_houses_ut');
       });
 
       tearDown(() {
         context.close();
       });
+
+      test('supports sidereal cusps and geometric placement at UT1/TT', () {
+        if (!hasExtendedAstrology) {
+          markTestSkipped('Requires a Taiyin 1.2.0 or newer native library.');
+          return;
+        }
+        context.configuration.setObserverLocation(
+          const ObserverLocation(
+            longitudeDegrees: 116.3833,
+            latitudeDegrees: 39.9167,
+          ),
+        );
+        final api = context.astrology;
+        final ttFromUt1 = context.time
+            .ut1ToTt(
+              ut1,
+              deltaTSeconds: context.time.estimatedDeltaTFromUt1(ut1),
+            )
+            .value;
+        final tropical = api
+            .housesAtUt1(ut1, system: HouseSystem.meridian)
+            .value;
+        final fromUt1 = api
+            .siderealHousesAtUt1(
+              ut1,
+              system: HouseSystem.meridian,
+              ayanamsha: Ayanamsha.lahiri,
+            )
+            .value;
+        final fromTt = api
+            .siderealHousesAtTt(
+              ttFromUt1,
+              system: HouseSystem.meridian,
+              ayanamsha: Ayanamsha.lahiri,
+            )
+            .value;
+        expect(fromUt1.requestedSystem, HouseSystem.meridian);
+        expect(fromUt1.armcRadians, closeTo(tropical.armcRadians, 1e-12));
+        expect(fromUt1.ascendantRadians, isNot(tropical.ascendantRadians));
+        expect(
+          fromTt.cuspLongitudesRadians,
+          pairwiseCompare(
+            fromUt1.cuspLongitudesRadians,
+            (double a, double b) => (a - b).abs() < 1e-6,
+            'agrees with UT1 cusp',
+          ),
+        );
+        final a = api.geometricHousePositionAtUt1(
+          ut1,
+          eclipticLongitudeRadians: 1.7,
+          eclipticLatitudeRadians: .1,
+          system: HouseSystem.meridian,
+        );
+        final b = api.geometricHousePositionAtTt(
+          ttFromUt1,
+          eclipticLongitudeRadians: 1.7,
+          eclipticLatitudeRadians: .1,
+          system: HouseSystem.meridian,
+        );
+        expect(a.flags, ResultFlags.none);
+        expect(
+          b.value.continuousHousePosition,
+          closeTo(a.value.continuousHousePosition, 1e-6),
+        );
+      });
+
+      test(
+        'distinguishes Morinus geometry and warns only for Koch approximation',
+        () {
+          if (!hasExtendedAstrology) {
+            markTestSkipped('Requires a Taiyin 1.2.0 or newer native library.');
+            return;
+          }
+          final api = context.astrology;
+          const deg = math.pi / 180;
+          OperationResult<HousePosition> morinus(double latitude) =>
+              api.housePositionFromEcliptic(
+                armcRadians: 0,
+                observerLatitudeRadians: 35 * deg,
+                trueObliquityRadians: 23.44 * deg,
+                eclipticLongitudeRadians: 15 * deg,
+                eclipticLatitudeRadians: latitude,
+                system: HouseSystem.morinus,
+              );
+          final grid = morinus(0).value.continuousHousePosition;
+          expect(grid, closeTo(10.542681456778519, 1e-10));
+          expect(morinus(85 * deg).value.continuousHousePosition, grid);
+          OperationResult<HousePosition> koch(bool allow) =>
+              api.housePositionFromEcliptic(
+                armcRadians: math.pi / 2,
+                observerLatitudeRadians: 76 * deg,
+                trueObliquityRadians: 23.44 * deg,
+                eclipticLongitudeRadians: 185 * deg,
+                eclipticLatitudeRadians: 0,
+                system: HouseSystem.koch,
+                allowKochApprox: allow,
+              );
+          expect(() => koch(false), throwsA(isA<EphemerisError>()));
+          final result = koch(true);
+          expect(
+            result.value.continuousHousePosition,
+            closeTo(1.209784319237579, 2e-8),
+          );
+          expect(result.flags.values, {ResultFlag.kochApprox});
+        },
+      );
+
+      test('registers a reference-epoch ayanamsha without a callback', () {
+        if (!hasExtendedAstrology) {
+          markTestSkipped('Requires a Taiyin 1.2.0 or newer native library.');
+          return;
+        }
+        final a = runtime.registerReferenceEpochAyanamshaModel(
+          100105,
+          referenceTt: tt,
+          meanOffsetRadians: .3,
+        );
+        final zero = runtime.registerReferenceEpochAyanamshaModel(
+          100106,
+          referenceTt: tt,
+          meanOffsetRadians: 0,
+        );
+        final api = context.astrology;
+        final baseline = api.ayanamshaAtTt(tt, ayanamsha: zero.model);
+        expect(
+          _normalizeRadians(
+            api.ayanamshaAtTt(tt, ayanamsha: a.model) - baseline,
+          ),
+          closeTo(.3, 1e-12),
+        );
+        runtime.clearCustomAyanamshaModels();
+        final replacement = runtime.registerReferenceEpochAyanamshaModel(
+          100105,
+          referenceTt: tt,
+          meanOffsetRadians: .5,
+        );
+        try {
+          a.close();
+          expect(
+            _normalizeRadians(
+              api.ayanamshaAtTt(tt, ayanamsha: replacement.model) - baseline,
+            ),
+            closeTo(.5, 1e-12),
+          );
+        } finally {
+          replacement.close();
+        }
+        expect(api.hasAyanamshaModel(replacement.model), isFalse);
+      });
+
+      test(
+        'older ABI-11 libraries still open and report unsupported features',
+        () {
+          if (hasExtendedAstrology) {
+            markTestSkipped(
+              'This checks behavior with the older bundled library.',
+            );
+            return;
+          }
+          expect(
+            context.astrology
+                .housesFromArmc(
+                  armcRadians: 1,
+                  observerLatitudeRadians: .5,
+                  trueObliquityRadians: .4,
+                )
+                .value
+                .cuspLongitudesRadians,
+            hasLength(12),
+          );
+          expect(
+            () => context.astrology.siderealHousesAtUt1(ut1),
+            throwsUnsupportedError,
+          );
+          expect(
+            () => runtime.registerReferenceEpochAyanamshaModel(
+              100105,
+              referenceTt: tt,
+              meanOffsetRadians: .3,
+            ),
+            throwsUnsupportedError,
+          );
+        },
+      );
 
       test('evaluates built-in ayanamshas and exposes their availability', () {
         final fagan = context.astrology.ayanamshaAtTt(
@@ -149,10 +337,16 @@ void main() {
         expect(fagan * 180 / math.pi, closeTo(24.04112467418854, 1e-9));
         expect(lahiri * 180 / math.pi, closeTo(23.250184940616585, 1e-9));
         for (final ayanamsha in Ayanamsha.values) {
-          expect(context.astrology.hasAyanamshaModel(ayanamsha), isTrue);
+          expect(
+            context.astrology.hasAyanamshaModel(ayanamsha),
+            hasExtendedAstrology || ayanamsha.id <= Ayanamsha.trueChitra.id,
+          );
         }
         for (final system in HouseSystem.values) {
-          expect(context.astrology.hasHouseSystemModel(system), isTrue);
+          expect(
+            context.astrology.hasHouseSystemModel(system),
+            hasExtendedAstrology || system.id <= HouseSystem.morinus.id,
+          );
         }
       });
 

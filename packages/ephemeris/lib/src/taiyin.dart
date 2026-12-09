@@ -116,7 +116,7 @@ final class EphemerisContext implements Finalizable {
         (status) => _completeOperation(status),
         (model) => _configuredTdbModel = model,
       );
-      astrology = AstrologyApi._(_bindings, _context, _ensureOpen, (
+      astrology = AstrologyApi._(_library, _bindings, _context, _ensureOpen, (
         status,
         diagnostic,
       ) {

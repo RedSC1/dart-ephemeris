@@ -1,7 +1,19 @@
 # dart-ephemeris ("Taiyin")
 
-Dart bindings for [Taiyin Ephemeris](https://github.com/RedSC1/taiyin-ephemeris),
-the C++ astronomy, ephemeris, traditional-calendar, and astrology core.
+Build astronomy and calendar tools in Dart or Flutter: calculate planet
+positions, search eclipses, or convert Chinese lunar dates. The
+[`ephemeris`](https://pub.dev/packages/ephemeris) package gives you typed
+time scales, structured results, and the
+[Taiyin Ephemeris](https://github.com/RedSC1/taiyin-ephemeris) C++ engine.
+
+- **Dart Native:** the supported desktop packages load their bundled library
+  and lite star catalogue automatically. No precision dataset is required
+  to try the position API.
+- **Precision when you need it:** supply a DE441/DE442 OPM2 bundle or original
+  NASA/JPL BSP/SPK file. The [data and accuracy guide](packages/ephemeris/doc/accuracy-and-data.md)
+  explains the difference between the bundled fallback and precision data.
+- **BaZi and Ziwei Doushu:** optional packages share the same runtime; install
+  only what your application needs.
 
 **Accuracy:** supported DE441/DE442-derived OPM2 products typically reconstruct
 their source ephemeris to about **0.001 arcsec**. Precision OPM2 or original
@@ -50,6 +62,11 @@ It does not yet expose the full native API on Web. See the
 [Web backend guide](packages/ephemeris/doc/web-backend.md). Web applications
 must deploy the matching Emscripten JS/Wasm assets explicitly; these large
 assets are not automatically bundled or downloaded by the package.
+
+The development branch builds against C++ **v1.3.0**. Its additional
+ayanamsha presets, sidereal cusps, and geometric house placement are
+**Native-only** and not part of the published Dart 1.1.0 packages. The
+checked-in 1.1.0 native artifacts have not been replaced on this branch.
 
 ## Quick start
 

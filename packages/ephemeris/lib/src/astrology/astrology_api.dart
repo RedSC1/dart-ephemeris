@@ -32,8 +32,20 @@ typedef _LunarApsisCalculation =
     );
 typedef _HouseCalculation =
     int Function(Arena arena, Pointer<taiyin_house_result> output);
+typedef _HousePositionCalculation =
+    int Function(Arena arena, Pointer<taiyin_house_position_result> output);
 
 const int _siderealReferenceEpochUt1Flag = 1 << 35;
+
+void _requireAstrologySymbol(DynamicLibrary library, String symbol) {
+  assert(taiyinOptionalAstrologySymbols.contains(symbol));
+  if (!library.providesSymbol(symbol)) {
+    throw UnsupportedError(
+      'The loaded Taiyin library lacks $symbol. '
+      'Pass a Taiyin 1.2.0 or newer native library to Ephemeris.open.',
+    );
+  }
+}
 
 /// Sidereal coordinates and astrological house calculations.
 ///
@@ -43,12 +55,14 @@ const int _siderealReferenceEpochUt1Flag = 1 << 35;
 /// when the selected reference plane does not require one.
 final class AstrologyApi {
   AstrologyApi._(
+    this._library,
     this._bindings,
     this._context,
     this._ensureOpen,
     this._checkStatus,
   );
 
+  final DynamicLibrary _library;
   final TaiyinBindings _bindings;
   final Pointer<taiyin_context> _context;
   final void Function() _ensureOpen;
@@ -556,6 +570,170 @@ final class AstrologyApi {
     );
   }
 
+  /// Calculates traditional sidereal house cusps at UT1. ARMC remains
+  /// equatorial. Requires a Taiyin 1.2.0 or newer native library.
+  OperationResult<Houses> siderealHousesAtUt1(
+    JulianDate<Ut1Scale> ut1, {
+    HouseSystemModel system = HouseSystem.porphyry,
+    AyanamshaModel ayanamsha = Ayanamsha.faganBradley,
+    SiderealPrecessionPolicy precessionPolicy =
+        SiderealPrecessionPolicy.compensateToReference,
+  }) {
+    _ensureOpen();
+    _requireAstrologySymbol(_library, 'taiyin_calc_sidereal_houses_ut');
+    return _houses(
+      (arena, output) => _bindings.taiyin_calc_sidereal_houses_ut(
+        _context,
+        writeJulianDate(arena, ut1),
+        system.id,
+        ayanamsha.id,
+        precessionPolicy.nativeFlagMask,
+        output,
+      ),
+    );
+  }
+
+  /// Calculates traditional sidereal house cusps at TT.
+  /// See [siderealHousesAtUt1] for the frame and compatibility contract.
+  OperationResult<Houses> siderealHousesAtTt(
+    JulianDate<TtScale> tt, {
+    HouseSystemModel system = HouseSystem.porphyry,
+    AyanamshaModel ayanamsha = Ayanamsha.faganBradley,
+    SiderealPrecessionPolicy precessionPolicy =
+        SiderealPrecessionPolicy.compensateToReference,
+  }) {
+    _ensureOpen();
+    _requireAstrologySymbol(_library, 'taiyin_calc_sidereal_houses_tt');
+    return _houses(
+      (arena, output) => _bindings.taiyin_calc_sidereal_houses_tt(
+        _context,
+        writeJulianDate(arena, tt),
+        system.id,
+        ayanamsha.id,
+        precessionPolicy.nativeFlagMask,
+        output,
+      ),
+    );
+  }
+
+  /// Computes geometric placement without a time-scale conversion.
+  ///
+  /// Longitude and latitude must be on the true tropical ecliptic of date,
+  /// in radians. Koch is strict unless [allowKochApprox] is true, and only
+  /// calls that used the approximation return [ResultFlag.kochApprox].
+  /// Morinus uses its own equatorial grid and does not use target latitude.
+  OperationResult<HousePosition> housePositionFromEcliptic({
+    required double armcRadians,
+    required double observerLatitudeRadians,
+    required double trueObliquityRadians,
+    required double eclipticLongitudeRadians,
+    required double eclipticLatitudeRadians,
+    required HouseSystemModel system,
+    bool allowKochApprox = false,
+  }) {
+    _ensureOpen();
+    _requireFinite(armcRadians, 'armcRadians');
+    _requireOpenLatitude(observerLatitudeRadians, 'observerLatitudeRadians');
+    _requireOpenObliquity(trueObliquityRadians, 'trueObliquityRadians');
+    return _geometricHousePosition(
+      'taiyin_calc_house_position_from_ecliptic',
+      eclipticLongitudeRadians,
+      eclipticLatitudeRadians,
+      (_, options, output) =>
+          _bindings.taiyin_calc_house_position_from_ecliptic(
+            armcRadians,
+            observerLatitudeRadians,
+            trueObliquityRadians,
+            system.id,
+            eclipticLongitudeRadians,
+            eclipticLatitudeRadians,
+            options,
+            output,
+          ),
+      allowKochApprox,
+    );
+  }
+
+  /// Computes geometric house placement with the context's UT1 observer.
+  /// Input coordinates and Koch behavior are as in [housePositionFromEcliptic].
+  OperationResult<HousePosition> geometricHousePositionAtUt1(
+    JulianDate<Ut1Scale> ut1, {
+    required double eclipticLongitudeRadians,
+    required double eclipticLatitudeRadians,
+    required HouseSystemModel system,
+    bool allowKochApprox = false,
+  }) {
+    _ensureOpen();
+    return _geometricHousePosition(
+      'taiyin_calc_house_position_geometric_ut',
+      eclipticLongitudeRadians,
+      eclipticLatitudeRadians,
+      (arena, options, output) =>
+          _bindings.taiyin_calc_house_position_geometric_ut(
+            _context,
+            writeJulianDate(arena, ut1),
+            system.id,
+            eclipticLongitudeRadians,
+            eclipticLatitudeRadians,
+            options,
+            output,
+          ),
+      allowKochApprox,
+    );
+  }
+
+  /// Computes geometric house placement at TT using the context's observer.
+  /// Input coordinates and Koch behavior are as in [housePositionFromEcliptic].
+  OperationResult<HousePosition> geometricHousePositionAtTt(
+    JulianDate<TtScale> tt, {
+    required double eclipticLongitudeRadians,
+    required double eclipticLatitudeRadians,
+    required HouseSystemModel system,
+    bool allowKochApprox = false,
+  }) {
+    _ensureOpen();
+    return _geometricHousePosition(
+      'taiyin_calc_house_position_geometric_tt',
+      eclipticLongitudeRadians,
+      eclipticLatitudeRadians,
+      (arena, options, output) =>
+          _bindings.taiyin_calc_house_position_geometric_tt(
+            _context,
+            writeJulianDate(arena, tt),
+            system.id,
+            eclipticLongitudeRadians,
+            eclipticLatitudeRadians,
+            options,
+            output,
+          ),
+      allowKochApprox,
+    );
+  }
+
+  OperationResult<HousePosition> _geometricHousePosition(
+    String symbol,
+    double longitude,
+    double latitude,
+    int Function(Arena, int, Pointer<taiyin_house_position_result>) calculate,
+    bool allowKochApprox,
+  ) {
+    _requireFinite(longitude, 'eclipticLongitudeRadians');
+    _requireFinite(latitude, 'eclipticLatitudeRadians');
+    if (latitude.abs() > math.pi / 2) {
+      throw ArgumentError.value(
+        latitude,
+        'eclipticLatitudeRadians',
+        'must be within [-pi/2, pi/2]',
+      );
+    }
+    _requireAstrologySymbol(_library, symbol);
+    final options = allowKochApprox
+        ? taiyin_house_position_options
+              .TAIYIN_C_HOUSE_POSITION_ALLOW_KOCH_APPROX
+        : 0;
+    return _housePosition((arena, output) => calculate(arena, options, output));
+  }
+
   /// Locates an ecliptic longitude within [houses].
   OperationResult<HousePosition> housePositionOf(
     Houses houses,
@@ -563,18 +741,22 @@ final class AstrologyApi {
   ) {
     _ensureOpen();
     _requireFinite(eclipticLongitudeRadians, 'eclipticLongitudeRadians');
+    return _housePosition(
+      (arena, output) => _bindings.taiyin_calc_house_position_from_longitude(
+        _writeHouses(arena, houses),
+        eclipticLongitudeRadians,
+        output,
+      ),
+    );
+  }
+
+  OperationResult<HousePosition> _housePosition(
+    _HousePositionCalculation calculate,
+  ) {
     return using((arena) {
-      final nativeHouses = _writeHouses(arena, houses);
       final output = arena<taiyin_house_position_result>();
       _bindings.taiyin_house_position_result_init(output);
-      final resultFlags = _checkStatus(
-        _bindings.taiyin_calc_house_position_from_longitude(
-          nativeHouses,
-          eclipticLongitudeRadians,
-          output,
-        ),
-        null,
-      );
+      final resultFlags = _checkStatus(calculate(arena, output), null);
       return operationResult(
         HousePosition(
           houseNumber: output.ref.house_number,

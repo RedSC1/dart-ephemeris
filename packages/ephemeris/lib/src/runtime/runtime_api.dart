@@ -216,6 +216,29 @@ final class Ephemeris {
     );
   }
 
+  /// Defines a custom mean ayanamsha at a TT epoch without a Dart callback.
+  ///
+  /// The offset is tropical minus sidereal longitude in radians. The native
+  /// runtime copies it and the epoch; the context supplies the precession
+  /// model away from the epoch. Register and close outside calculations.
+  /// Requires a Taiyin 1.2.0 or newer native library.
+  CustomAyanamshaRegistration registerReferenceEpochAyanamshaModel(
+    int modelId, {
+    required JulianDate<TtScale> referenceTt,
+    required double meanOffsetRadians,
+  }) {
+    _requireAstrologySymbol(
+      _library,
+      'taiyin_register_reference_epoch_ayanamsha_model',
+    );
+    return _registerReferenceEpochAyanamshaModel(
+      _nativeState,
+      modelId,
+      referenceTt,
+      meanOffsetRadians,
+    );
+  }
+
   /// Registers a process-wide custom house system backed by a Dart evaluator.
   ///
   /// [modelId] must be at least 10000 and may have only one active Dart

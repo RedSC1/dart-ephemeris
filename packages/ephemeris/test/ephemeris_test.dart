@@ -258,7 +258,7 @@ void main() {
 
       test('validates metadata and initializes the catalog', () {
         expect(runtime.abiVersion, taiyinSupportedAbiVersion);
-        expect(runtime.libraryVersion, '1.1.0');
+        expect(runtime.libraryVersion, expectedLibraryVersion);
         expect(runtime.catalogSize, greaterThan(0));
         expect(
           runtime.availableCapabilities,

@@ -1,10 +1,14 @@
 # Ephemeris for Dart ("Taiyin")
 
-**Version 1.1.0** adds an experimental Web backend and uses Taiyin C++
-`v1.1.0` (compatible C ABI 11). See the [compatibility policy](doc/index.md#compatibility-policy).
+Planet positions, eclipse searches, traditional Chinese calendars, and
+astrology in one Dart API. `ephemeris` wraps the
+[Taiyin C++ engine](https://github.com/RedSC1/taiyin-ephemeris) with typed
+Julian dates, named result fields, and explicit calculation warnings.
 
-An idiomatic Dart wrapper around the versioned C ABI in
-[`taiyin-ephemeris`](https://github.com/RedSC1/taiyin-ephemeris).
+The published **1.1.0** package bundles desktop native libraries and a
+small star catalogue. Its [experimental Web backend](doc/web-backend.md)
+requires separately deployed Wasm assets and supports a subset of the
+native API. See the [compatibility policy](doc/index.md#compatibility-policy).
 
 **Accuracy:** supported DE441/DE442-derived OPM2 data typically reconstruct
 their source ephemeris to about **0.001 arcsec**. Load precision OPM2 or
@@ -51,6 +55,10 @@ The core package deliberately has two layers:
   private; extension packages consume it through `package:ephemeris/ffi.dart`.
 - `lib/ephemeris.dart` exposes Dart enums, immutable results, exceptions, and safe
   native context ownership.
+
+The development branch builds against C++ **v1.3.0**. Use a Taiyin 1.2.0 or
+newer native library for its new sidereal house cusps, geometric placement,
+and reference-epoch ayanamsha APIs; these are not exposed by the Web backend.
 
 ## Platform support
 
@@ -456,13 +464,22 @@ final houses = context.astrology.housesAtUt1(
 ).value;
 final moonHouse = context.astrology.housePositionOf(
   houses,
-  siderealMoon.siderealLongitudeRadians,
+  siderealMoon.tropicalLongitudeRadians,
 ).value;
 ```
 
-The current native astrology calculations take a scalar absolute Julian date,
-so typed split Dart coordinates are intentionally quantized at the physical
-calculation boundary (about 40 microseconds near the present epoch).
+For traditional sidereal cusps, use `siderealHousesAtUt1` or
+`siderealHousesAtTt` and supply the same ayanamsha as the body's sidereal
+longitude. For geometric placement, use `geometricHousePositionAtUt1`,
+`geometricHousePositionAtTt`, or `housePositionFromEcliptic`. These take
+true tropical coordinates of date. Morinus uses its equatorial grid and
+ignores target latitude; the other supported geometric systems can use both
+longitude and latitude. Koch approximations are opt-in and reported as
+`ResultFlag.kochApprox` only when used.
+
+If all you need is a mean ayanamsha at a reference date, call
+`registerReferenceEpochAyanamshaModel` with a TT epoch and a mean offset in
+radians. Keep and close the returned registration as with custom callbacks.
 
 Custom ayanamsha and house-system models can also be backed by Dart callbacks.
 They are process-wide setup-time registrations: keep the handles alive, close
