@@ -47,17 +47,40 @@ Next solar eclipse: JD(UT1) 2460409.262
 Chinese lunar date (April 9 in China): 2024-3-1
 ```
 
-### Data, accuracy, and platforms
+### What ships, and how accurate is it?
 
-- **Bundled:** ready-to-load native libraries for macOS arm64, Linux x64, and
-  Windows x64, plus a 2,057-star lite catalogue. The default planetary model
-  without external files is semi-analytical; accuracy varies by body and date.
-- **Optional precision data:** load DE441/DE442 OPM2 or original NASA/JPL
-  BSP/SPK files separately. Major-body OPM2 typically reconstructs its source
-  to about **0.001 arcsec**. This is a compression metric, not the precision of
-  the built-in model or a bound on final results. See [accuracy and data](doc/accuracy-and-data.md).
-- **Web:** the [experimental backend](doc/web-backend.md) supports a subset
-  of the native API and requires separately deployed JS/Wasm assets.
+| Planetary source | Major-body coverage | How to get it | Measured angular error |
+| --- | --- | --- | --- |
+| [Built-in semi-analytical model](https://github.com/RedSC1/taiyin-ephemeris/blob/v1.3.0/docs/semi_analytic_ephemeris.md) | Approx. astronomical years −6000 to +10000 | Default when no precision files are loaded | In 1600–2200 vs DE441: **0.0132–0.0364″ RMS** for Mercury through Neptune (heliocentric), **0.129″ RMS** for the Moon (geocentric) |
+| [DE442 OPM2](https://github.com/RedSC1/taiyin-ephemeris/blob/v1.3.0/docs/ephemeris_data_packages.md#bundled-de442-validation) | Approx. 1550–2650 | Separate download | Sampled maximum vs original DE442: **0.000368″** geocentric, **0.000258″** heliocentric |
+| [Full-range DE441 OPM2](https://github.com/RedSC1/taiyin-ephemeris/releases/tag/opm2-de441-full-v1) | Approx. 13,200 BCE to 17,191 CE | Separate download | [Sampled maximum](https://github.com/RedSC1/taiyin-ephemeris/blob/v1.3.0/docs/ephemeris_data_packages.md#full-range-validation-against-de441) vs original DE441: **0.003545″** geocentric |
+| Original JPL BSP/SPK | Depends on the kernel | Supply a kernel | Evaluated directly; no OPM2 compression step |
+
+These are geometric direction metrics, not accuracy bounds for final
+apparent positions or eclipse times. The semi-analytical row reports RMS on a
+modern grid; the OPM2 rows report sampled maxima over their product ranges.
+They are not a same-grid benchmark. See the [accuracy notes](doc/accuracy-and-data.md)
+for body-specific and long-range results.
+
+### Built-in houses and fixed stars
+
+- **House cusps:** Release 1.1.0 includes Whole Sign, Equal, Porphyry,
+  Placidus, Koch, Regiomontanus, Campanus, Alcabitius, Polich/Page, and Morinus.
+  This branch adds Equal MC, Vehlow, Sripati, and Meridian (**14 total**).
+- **Astrology on this branch:** [sidereal house cusps](https://github.com/RedSC1/taiyin-ephemeris/blob/v1.3.0/docs/astrology_houses.md#sidereal-house-cusps)
+  and **nine built-in ayanamshas**, including Lahiri, Fagan/Bradley, True Chitra,
+  True Revati, True Pushya, and True Mula.
+  [Geometric house placement](https://github.com/RedSC1/taiyin-ephemeris/blob/v1.3.0/docs/astrology_houses.md#geometric-house-placement)
+  is available for **eight** systems, separately from longitude-only placement.
+  Morinus uses its equatorial grid without the target’s ecliptic latitude.
+- **[Lite fixed-star catalog](#fixed-stars):** **2,057 entries, 12,242 aliases**, about
+  **0.56 MB**. Loaded automatically on Dart Native. It includes every HIP star used
+  in Stellarium’s Chinese and twelve Western zodiac line figures, with names
+  such as `角宿一` and `织女一`.
+
+Native libraries are bundled for macOS arm64, Linux x64, and Windows x64.
+The [experimental Web backend](doc/web-backend.md) needs separately deployed JS/Wasm assets
+and does not yet expose fixed-star calculations or Western astrology.
 
 [API reference](https://pub.dev/documentation/ephemeris/latest/) ·
 [Guides and compatibility policy](doc/index.md) ·
