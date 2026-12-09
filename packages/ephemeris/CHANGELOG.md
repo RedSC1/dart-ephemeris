@@ -1,4 +1,4 @@
-## Unreleased
+## 1.3.0
 
 - Use a stable Dart FFI bridge for custom evaluators. Worker isolates still
   get synchronous results without the experimental shared-data VM flag.
