@@ -562,8 +562,8 @@ try {
 
 Opening the process runtime again, or calling either `clearCustom…Models`
 method, closes the matching Dart handles because native callback pointers have
-already been removed. Callbacks may run for worker-isolate calculations, so
-their closures may capture only transitively immutable state.
+already been removed. Worker isolates can request evaluations, but the
+callbacks and their captured state stay in the registering isolate.
 
 Custom negative target IDs can be backed by Dart evaluators. Register them once
 on the process-wide runtime before starting concurrent calculations:
