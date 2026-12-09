@@ -6,7 +6,7 @@ After `await Ephemeris.initialize(...)`, the same `context.bazi` calls work in
 the browser, including custom Shen Sha rules. Deploy the matching C++ JS/Wasm
 assets explicitly; the package does not bundle or download them automatically.
 
-**Version 1.1.0** follows the core package's
+**Version 1.3.0** follows the core package's
 [compatibility policy](../ephemeris/doc/index.md#compatibility-policy).
 
 BaZi (八字) extension bindings for the Taiyin ephemeris, part of the

@@ -66,8 +66,8 @@ for body-specific and long-range results.
 
 - **House cusps:** Release 1.1.0 includes Whole Sign, Equal, Porphyry,
   Placidus, Koch, Regiomontanus, Campanus, Alcabitius, Polich/Page, and Morinus.
-  This branch adds Equal MC, Vehlow, Sripati, and Meridian (**14 total**).
-- **Astrology on this branch:** [sidereal house cusps](https://github.com/RedSC1/taiyin-ephemeris/blob/v1.3.0/docs/astrology_houses.md#sidereal-house-cusps)
+  Version 1.3.0 adds Equal MC, Vehlow, Sripati, and Meridian (**14 total**).
+- **Astrology in 1.3.0:** [sidereal house cusps](https://github.com/RedSC1/taiyin-ephemeris/blob/v1.3.0/docs/astrology_houses.md#sidereal-house-cusps)
   and **nine built-in ayanamshas**, including Lahiri, Fagan/Bradley, True Chitra,
   True Revati, True Pushya, and True Mula.
   [Geometric house placement](https://github.com/RedSC1/taiyin-ephemeris/blob/v1.3.0/docs/astrology_houses.md#geometric-house-placement)
@@ -87,9 +87,8 @@ and does not yet expose fixed-star calculations or Western astrology.
 [BaZi extension](https://pub.dev/packages/ephemeris_bazi) ·
 [Ziwei Doushu extension](https://pub.dev/packages/ephemeris_ziwei)
 
-The quick start works with the published 1.1.0 package. This development
-branch builds against C++ **v1.3.0**. Its new native-only house and ayanamsha
-APIs are not available with the published or checked-in 1.1.0 binaries.
+Version **1.3.0** uses Taiyin C++ 1.3.0 native libraries (C ABI 11).
+Its new house and ayanamsha APIs are Dart Native only.
 
 ## Platform support
 
@@ -197,7 +196,7 @@ code that coexists with other packages, prefer the prefixed form above.
 Ephemeris exposes its semantic version and major-release codename independently:
 
 ```dart
-print(ephemeris.libraryVersion);  // 1.1.0 with this release's native build
+print(ephemeris.libraryVersion);  // 1.3.0 with this release's native build
 print(ephemeris.libraryCodename); // Singularity
 ```
 

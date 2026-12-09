@@ -3,15 +3,14 @@
 - Use a stable Dart FFI bridge for custom evaluators. Worker isolates still
   get synchronous results without the experimental shared-data VM flag.
 - License the original Dart binding and documentation under Apache-2.0.
-  The checked-in 1.1.0 native module remains under its original MPL-2.0;
-  native and third-party notices are shipped separately.
+  Ship the matching Taiyin 1.3.0 native build and its separate native and
+  third-party notices.
 - Build and test against public Taiyin C++ `v1.3.0` (C ABI 11).
 - Add Equal MC, Vehlow, Sripati, Meridian, True Revati, True Pushya and
   True Mula to the native astrology API. Add sidereal house cusps,
   geometric placement, per-call Koch approximation warnings, and custom
   TT-reference ayanamsha registration without callbacks.
-- These additions are Native-only. Bundled 1.1.0 binaries have not yet
-  been replaced.
+- The new astrology APIs are Dart Native only.
 
 ## 1.1.0
 

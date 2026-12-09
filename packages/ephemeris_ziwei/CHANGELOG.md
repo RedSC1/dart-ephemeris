@@ -1,8 +1,8 @@
 ## 1.3.0
 
 - License the original Dart binding and documentation under Apache-2.0.
-  The checked-in 1.1.0 native module remains under its original MPL-2.0;
-  native and third-party notices are shipped separately.
+  Ship the matching Taiyin 1.3.0 native build and its separate native and
+  third-party notices.
 
 ## 1.1.0
 

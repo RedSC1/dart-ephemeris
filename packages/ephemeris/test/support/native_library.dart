@@ -19,7 +19,7 @@ String get libraryPath =>
 
 /// The version selected by the native build workflow, or the bundled baseline.
 String get expectedLibraryVersion =>
-    Platform.environment['TAIYIN_CORE_VERSION'] ?? '1.1.0';
+    Platform.environment['TAIYIN_CORE_VERSION'] ?? '1.3.0';
 
 /// Whether [libraryPath] exists on disk.
 bool get nativeLibraryAvailable => File(libraryPath).existsSync();

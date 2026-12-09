@@ -1,12 +1,14 @@
 taiyin-ephemeris
 Copyright 2026 RedSC1.
 
-Taiyin's original source code and documentation are licensed under the Mozilla
-Public License, Version 2.0. See LICENSE for the complete license text.
+Unless noted otherwise, Taiyin's original source code and documentation are
+licensed under the Apache License, Version 2.0. See LICENSE for the full text.
 
 This NOTICE gratefully records the third-party software, models, data, and
-references that helped make Taiyin possible. Their original licenses and terms
-remain in effect alongside the MPL-2.0 license for Taiyin's original work.
+references that helped make Taiyin possible. Their original licenses and
+terms remain in effect.
+The CMake install and CPack archives include the complete third-party
+software notices in `LICENSES/`, alongside this file and `LICENSE`.
 
 Acknowledgments
 ---------------
@@ -35,17 +37,15 @@ ERFA / SOFA-derived routines
 adapted routine headers carry copyright (C) 2013-2023, NumFOCUS Foundation.
 ERFA is distributed under the three-clause BSD license and is derived, with
 permission, from the IAU SOFA library. The complete per-routine copyright and
-redistribution terms are retained in that source file. Binary redistributions
-must reproduce those notices in their documentation or other supplied
-materials.
+redistribution terms are retained in that source file and reproduced in
+`LICENSES/erfa.txt` for binary distributions.
 
 miniz
 -----
 
 `src/third_party/miniz/` contains miniz. The split C source files retain their
 MIT license notices, and `miniz.c` additionally retains the complete upstream
-Unlicense/public-domain dedication. Redistributions must retain the notices
-present in the bundled source files.
+Unlicense/public-domain dedication. Both are reproduced in `LICENSES/miniz.txt`.
 
 toml11
 ------
@@ -53,7 +53,15 @@ toml11
 `ziwei_astrology/third_party/toml11/` contains the single-header toml11
 v4.4.0 TOML parser by Toru Niina. It is used while loading authored Ziwei rule
 files into validated integer-only runtime tables. toml11 is distributed under
-the MIT license; its complete license is retained beside the bundled header.
+the MIT license; its complete license is retained beside the bundled header
+and installed as `LICENSES/toml11.txt`.
+
+Dart ziwei_core rule tables
+---------------------------
+
+The default Ziwei tables under `ziwei_astrology/rules/` were generated from
+the MIT-licensed Dart `ziwei_core` 0.13.0 defaults. The original MIT notice is
+in `LICENSES/ziwei-core.txt`.
 
 Astronomy Engine
 ----------------
@@ -64,7 +72,8 @@ Cross. Taiyin uses and adapts that upstream code-derived material, while the
 accompanying integration evaluates the coefficients with Taiyin's state and
 frame machinery. Astronomy Engine is distributed under the MIT license; the
 applicable copyright and license text are retained in
-`src/third_party/astronomy_engine/`. Upstream:
+`src/third_party/astronomy_engine/` and installed as
+`LICENSES/astronomy-engine.txt`. Upstream:
 
     https://github.com/cosinekitty/astronomy
 
@@ -80,6 +89,13 @@ Observatoire de Paris Earth Orientation Center. Upstream:
 
     https://hpiers.obspm.fr/eop-pc/products/combined/C04.html
     https://hpiers.obspm.fr/iers/bul/bulc/UTC-TAI.history
+
+Separately, `src/internal/eop_finals2000a_data.cpp` embeds a compressed
+snapshot of `finals2000A.all` for Earth-orientation calculations. We thank
+the IERS Rapid Service/Prediction Center at the U.S. Naval Observatory for
+publishing this series:
+
+    https://maia.usno.navy.mil/products/eo-products.htm
 
 Shouxing Astronomical Calendar
 ------------------------------
@@ -137,8 +153,8 @@ This is a project-specific upstream statement rather than a standard SPDX
 license, and is retained here in full in appreciation of its author and for
 clear attribution. The preserved files under `legacy/sxwnl/` retain their
 upstream provenance comments; please keep those comments and this NOTICE when
-redistributing them. Taiyin's original contributions remain licensed under
-MPL-2.0 unless a file states otherwise.
+redistributing them. Taiyin's Apache-2.0 license does not replace the upstream
+statement or grant rights to upstream material.
 
 ELP/MPP02 lunar theory and JPL DE441 fit
 ---------------------------------------
@@ -158,12 +174,22 @@ ELP/MPP02 coefficient files `ELP_MAIN.S1` through `ELP_MAIN.S3` and
 `ELP_PERT.S1` through `ELP_PERT.S3`. The checked-in runtime artifact contains
 the truncated, reordered, and DE441-calibrated folded series. The complete
 upstream coefficient package is not distributed in this repository. Exact
-input identity, checksum, and transformation details are recorded in
-`tools/generated/README.md`.
+input identity, checksums, and processing details for the current and older
+fits are recorded in `docs/ephemeris_provenance.md` (installed alongside
+this NOTICE as `ephemeris_provenance.md`).
+
+The upstream coefficients retain their original attribution and any applicable
+copyrights. Redistribution terms for the legacy ELP/MPP02 release and the
+derived tables have not been confirmed. Apache-2.0 applies to Taiyin's own
+conversion, fitting, and evaluation code and its original contributions; it
+does not relicense the upstream coefficient material. The ELP/MPP02-derived
+lunar tables are kept in separate includes, and a replacement lunar series
+is planned.
 
 The residual was fitted against the NASA/JPL DE441 planetary and lunar
 ephemeris. The DE441 BSP is a regeneration/validation input and is not bundled
-with Taiyin.
+with Taiyin. This notice concerns the semi-analytical fallback, not the
+separate JPL-derived OPM2 Moon data.
 
 VSOP2013 and TOP2013 planetary theories
 -----------------------------------------
@@ -172,19 +198,33 @@ The built-in Taiyin semi-analytical ephemeris uses generated heliocentric L/B/R
 tables derived from the published VSOP2013 and TOP2013 planetary theories.
 Mercury, Venus, physical Earth, and Mars are generated from the complete
 VSOP2013 elliptic-element solutions. Jupiter, Saturn, Uranus, and Neptune use
-selected terms from the official TOP2013 L/B/R tables. Both source families
-are published by IMCCE:
+selected terms from the official TOP2013 L/B/R tables.
 
-    https://ftp.imcce.fr/pub/ephem/planets/vsop2013/solution/
-    https://ftp.imcce.fr/pub/ephem/planets/top2013/
+Source: Space Service of the Paris Observatory (SE-OP), from coefficient
+files published by IMCCE. The official directories list 2013-06-12 as the
+last modification date of the five inputs used by Taiyin:
+
+    VSOP2013p1.dat through VSOP2013p4.dat:
+        https://ftp.imcce.fr/pub/ephem/planets/vsop2013/solution/
+    TOP2013LBR.dat:
+        https://ftp.imcce.fr/pub/ephem/planets/top2013/
+
+The source coefficients are attributed under the SE-OP open data policy,
+Licence Ouverte / Open Licence 2.0:
+
+    https://seop.obspm.fr/en/terms/
+    https://www.data.gouv.fr/pages/legal/licences/etalab-2-0
 
 Taiyin's offline conversion, common Fourier-monomial representation,
 coefficient selection, frame integration, analytical derivative evaluator,
 and DE441 residual fitting are project-maintained work. Fitted residual terms
 are generated by Taiyin and folded into the final tables. The complete
 VSOP2013 and TOP2013 upstream distributions are not bundled in this repository.
-MPL-2.0 covers Taiyin's implementation and contributions; it does not purport
-to relicense the underlying published planetary theories or upstream tables.
+The inputs, generated artifact, and publisher information are recorded in
+`docs/ephemeris_provenance.md`.
+Apache-2.0 covers Taiyin's implementation and original contributions. The
+derived tables retain the attribution and applicable terms of the upstream
+coefficient data.
 The project gratefully acknowledges the authors and maintainers of VSOP2013,
 TOP2013, IMCCE, and NASA/JPL DE441, without whose published work this
 data-free ephemeris would not exist.
@@ -219,6 +259,13 @@ Upstream:
 
     https://github.com/Stellarium/stellarium-skycultures
 
+OPM2 technical documentation
+----------------------------
+
+The OPM2 design notes in `docs/opm2.md` and `doc_cn/opm2.md` are adapted from
+Rz Liu (RedSC1)'s OPM preprint and retain its CC BY 4.0 attribution. They link
+to the source, describe the changes, and provide the original license link.
+
 Packaged data provenance
 ------------------------
 
@@ -230,5 +277,5 @@ at ISAS/JAXA. Its detailed source and requested acknowledgment are retained in
 Packaged OPM2, COB, Kepler/TKC1, asteroid, and star products retain source
 provenance in their adjacent README and manifest files. Distributing those data
 products requires distributing the corresponding provenance metadata and
-complying with upstream data terms. The MPL-2.0 license for Taiyin's original
-code does not replace upstream data terms.
+complying with upstream data terms. Taiyin's code license does not replace
+those terms.
