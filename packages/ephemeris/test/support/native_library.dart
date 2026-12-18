@@ -19,7 +19,7 @@ String get libraryPath =>
 
 /// The version selected by the native build workflow, or the bundled baseline.
 String get expectedLibraryVersion =>
-    Platform.environment['TAIYIN_CORE_VERSION'] ?? '1.3.0';
+    Platform.environment['TAIYIN_CORE_VERSION'] ?? '1.4.0';
 
 /// Whether [libraryPath] exists on disk.
 bool get nativeLibraryAvailable => File(libraryPath).existsSync();
@@ -38,7 +38,7 @@ const String libraryUnavailableSkip =
     'Set TAIYIN_TEST_LIBRARY to a built Taiyin shared library.';
 
 /// DE441 regression fixture, separate from the default DE442 data directory.
-/// The current pinned v1.3.0 core still requires the legacy layout.
+/// Older cores used the legacy layout.
 String get de441FixturePath {
   final override = Platform.environment['TAIYIN_OPM2_DATA_DIR'];
   if (override != null) return override;
@@ -46,4 +46,22 @@ String get de441FixturePath {
   if (Directory(fixture).existsSync()) return fixture;
   const legacy = '../taiyin-ephemeris/data/ephemerides/opm2/major-bodies/600y';
   return Directory(legacy).existsSync() ? legacy : fixture;
+}
+
+/// Resolves companion data for either the old data/ephemerides layout or the
+/// new tests/data/de441-600y layout without assuming a fixed parent depth.
+File companionDataFile(String fixtureDirectory, String relativePath) {
+  final explicit = Platform.environment['TAIYIN_DATA_DIR'];
+  if (explicit != null) return File('$explicit/$relativePath');
+  var directory = Directory(fixtureDirectory).absolute;
+  while (true) {
+    for (final root in [directory.path, '${directory.path}/data']) {
+      final candidate = File('$root/$relativePath');
+      if (candidate.existsSync()) return candidate;
+    }
+    final parent = directory.parent;
+    if (parent.path == directory.path) break;
+    directory = parent;
+  }
+  throw FileSystemException('Companion Taiyin data not found', relativePath);
 }

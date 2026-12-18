@@ -246,8 +246,14 @@ void main() {
 
       test('exposes stable native model identifiers', () {
         expect(AtmospherePolicyFlag.values.map((value) => value.mask), [1]);
-        expect(PrecessionModel.values.map((value) => value.id), [0, 1, 2, 3]);
-        expect(NutationModel.values.map((value) => value.id), [0, 1]);
+        expect(PrecessionModel.values.map((value) => value.id), [
+          0,
+          1,
+          2,
+          3,
+          4,
+        ]);
+        expect(NutationModel.values.map((value) => value.id), [0, 1, 2]);
         expect(ObliquityModel.values.map((value) => value.id), [0]);
         expect(FrameRoute.values.map((value) => value.id), [0, 1]);
         expect(

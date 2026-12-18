@@ -85,6 +85,48 @@ final class Time {
     _complete(_backend.configure(11, [model.id, family.id]));
   }
 
+  /// Changes the historical Delta-T tidal convention for this context.
+  /// The value, in arcseconds per century squared, is required only in explicit mode.
+  void setLunarTidalAcceleration(
+    LunarTidalAccelerationMode mode, {
+    double? arcsecPerCentury2,
+  }) {
+    _ensureOpen();
+    if ((mode == LunarTidalAccelerationMode.explicit) !=
+            (arcsecPerCentury2 != null) ||
+        arcsecPerCentury2?.isFinite == false) {
+      throw ArgumentError(
+        'A finite acceleration is required only in explicit mode',
+      );
+    }
+    _complete(_backend.configure(13, [mode.id, arcsecPerCentury2 ?? 0.0]));
+  }
+
+  /// Selects a built-in tidal acceleration preset without changing the source.
+  void setLunarTidalAccelerationModel(LunarTidalAccelerationModel model) =>
+      setLunarTidalAccelerationModelId(model.id);
+
+  /// Selects a built-in or previously registered custom tidal model.
+  void setLunarTidalAccelerationModelId(int modelId) {
+    _ensureOpen();
+    if (modelId < 0 || modelId > 0x7fffffff) {
+      throw RangeError.range(modelId, 0, 0x7fffffff);
+    }
+    _complete(_backend.configure(14, [modelId]));
+  }
+
+  /// Registers an immutable custom tidal model in the native registry.
+  void registerLunarTidalAcceleration(int modelId, double arcsecPerCentury2) {
+    _ensureOpen();
+    if (modelId < 1000 || modelId > 0x7fffffff) {
+      throw RangeError.range(modelId, 1000, 0x7fffffff);
+    }
+    if (!arcsecPerCentury2.isFinite) {
+      throw ArgumentError.value(arcsecPerCentury2, 'arcsecPerCentury2');
+    }
+    _complete(_backend.configure(15, [modelId, arcsecPerCentury2]));
+  }
+
   double decimalYear<S extends TimeScale>(JulianDate<S> value) {
     _ensureOpen();
     return _finite(

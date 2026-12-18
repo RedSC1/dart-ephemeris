@@ -1,4 +1,5 @@
 import 'dart:io';
+import '../packages/ephemeris/test/support/native_library.dart';
 
 /// Loopback-only smoke-test server. It never exposes the repository tree.
 Future<void> main(List<String> args) async {
@@ -11,11 +12,13 @@ Future<void> main(List<String> args) async {
   final core = Directory(args[0]).absolute;
   final data = Directory(args[1]).absolute;
   final files = <String, File>{
-    '/fixtures/lite.tsc1': File(
-      '${data.path}/../../../../stars/catalogs/lite/stars-bright-v5.tsc1',
+    '/fixtures/lite.tsc1': companionDataFile(
+      data.path,
+      'stars/catalogs/lite/stars-bright-v5.tsc1',
     ),
-    '/fixtures/tier0.tkc1': File(
-      '${data.path}/../../../../kepler/sbdb/sbdb-tier0-core.tkc1',
+    '/fixtures/tier0.tkc1': companionDataFile(
+      data.path,
+      'kepler/sbdb/sbdb-tier0-core.tkc1',
     ),
     for (final name in [
       'main.dart.js',

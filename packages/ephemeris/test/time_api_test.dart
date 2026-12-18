@@ -20,6 +20,37 @@ void main() {
         taiyin.close();
       });
 
+      test(
+        'uses the selected historical tidal acceleration in UTC estimates',
+        () {
+          final time = taiyin.time;
+          final date = AstroDateTime(1000, 1, 1);
+          time
+            ..setAllowUtcOutOfRangeEstimate(true)
+            ..setDeltaTModel(
+              DeltaTModel.estimatedDe441,
+              family: EphemerisFamily.de441,
+            );
+          final baseline = time.scalesFromUtc(date).value.value.deltaTSeconds;
+          time.setLunarTidalAcceleration(
+            LunarTidalAccelerationMode.explicit,
+            arcsecPerCentury2: -23,
+          );
+          final explicit = time.scalesFromUtc(date).value.value.deltaTSeconds;
+          expect((explicit - baseline).abs(), greaterThan(1));
+          time.registerLunarTidalAcceleration(18403, -23);
+          time.setLunarTidalAccelerationModelId(18403);
+          expect(time.scalesFromUtc(date).value.value.deltaTSeconds, explicit);
+          time.setLunarTidalAccelerationModel(
+            LunarTidalAccelerationModel.de441,
+          );
+          expect(
+            time.scalesFromUtc(date).value.value.deltaTSeconds,
+            closeTo(baseline, 1e-9),
+          );
+        },
+      );
+
       test('converts UTC, TAI, TT, and UT1 with typed results', () {
         final tai = taiyin.time.utcToTai(utc, taiMinusUtcSeconds: 32).value;
         final ttFromTai = taiyin.time.taiToTt(tai).value;

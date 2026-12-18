@@ -6,15 +6,17 @@ import '../bindings/taiyin_bindings.g.dart';
 import '../interop/calendar.dart';
 import '../interop/call_result.dart';
 import '../interop/julian_date.dart';
+import '../native_compatibility.dart';
 import 'astro_date_time.dart';
 import 'julian_date.dart';
 import 'time_models.dart';
 import 'time_scale.dart';
 
 final class NativeTimeBackend implements TimeBackend {
-  NativeTimeBackend(this._bindings, this._context);
+  NativeTimeBackend(this._bindings, this._context, this._library);
   final TaiyinBindings _bindings;
   final Pointer<taiyin_context> _context;
+  final DynamicLibrary _library;
   BackendCall<T> _result<T>(int raw, T Function() read) {
     final d = decodeNativeCallResult(raw);
     return BackendCall(
@@ -48,6 +50,20 @@ final class NativeTimeBackend implements TimeBackend {
       });
   @override
   BackendCall<bool> configure(int operation, List<num> values) {
+    final symbol = switch (operation) {
+      13 => 'taiyin_context_set_lunar_tidal_acceleration',
+      14 => 'taiyin_context_set_lunar_tidal_acceleration_model',
+      15 => 'taiyin_register_lunar_tidal_acceleration',
+      _ => null,
+    };
+    if (symbol != null) {
+      assert(taiyinOptionalTimeSymbols.contains(symbol));
+      if (!_library.providesSymbol(symbol)) {
+        throw UnsupportedError(
+          'The loaded Taiyin library lacks $symbol; requires 1.4.0.',
+        );
+      }
+    }
     final raw = switch (operation) {
       1 => _bindings.taiyin_context_set_allow_utc_out_of_range_estimate(
         _context,
@@ -59,6 +75,19 @@ final class NativeTimeBackend implements TimeBackend {
         values[1].toInt(),
       ),
       12 => _bindings.taiyin_context_set_tdb_model(_context, values[0].toInt()),
+      13 => _bindings.taiyin_context_set_lunar_tidal_acceleration(
+        _context,
+        values[0].toInt(),
+        values[1].toDouble(),
+      ),
+      14 => _bindings.taiyin_context_set_lunar_tidal_acceleration_model(
+        _context,
+        values[0].toInt(),
+      ),
+      15 => _bindings.taiyin_register_lunar_tidal_acceleration(
+        values[0].toInt(),
+        values[1].toDouble(),
+      ),
       _ => throw ArgumentError.value(operation),
     };
     return _result(raw, () => true);

@@ -82,7 +82,10 @@ enum SolarEclipseRouteOption {
 /// standard-atmosphere fallback.
 enum LocalSolarEclipseVisibilityOption {
   refraction(137438953472),
-  strictMeteorology(4294967296);
+  strictMeteorology(4294967296),
+
+  /// Use full horizon searches instead of the default fast visibility path.
+  preciseVisibility(549755813888);
 
   const LocalSolarEclipseVisibilityOption(this.mask);
 

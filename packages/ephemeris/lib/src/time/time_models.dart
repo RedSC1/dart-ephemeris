@@ -10,7 +10,8 @@ enum TdbModel {
 }
 
 enum DeltaTModel {
-  estimatedDefault(0);
+  estimatedDefault(0),
+  estimatedDe441(1);
 
   const DeltaTModel(this.id);
   final int id;
@@ -18,10 +19,49 @@ enum DeltaTModel {
 
 enum EphemerisFamily {
   unknown(0),
+  de200(200),
+  de245(245),
+  de403(403),
+  de404(404),
+  de405(405),
+  de406(406),
+  de421(421),
+  de422(422),
+  de430(430),
+  de431(431),
+  de440(440),
+  de441(441),
+  de442(442);
+
+  const EphemerisFamily(this.id);
+  final int id;
+}
+
+/// Historical Delta-T tidal acceleration convention.
+enum LunarTidalAccelerationMode {
+  fromEphemerisFamily(0),
+  unadjusted(1),
+  explicit(2);
+
+  const LunarTidalAccelerationMode(this.id);
+  final int id;
+}
+
+/// Built-in tidal acceleration presets. Custom IDs start at 1000.
+enum LunarTidalAccelerationModel {
+  de200(200),
+  de245(245),
+  de403(403),
+  de404(404),
+  de405(405),
+  de406(406),
+  de421(421),
+  de422(422),
+  de430(430),
   de431(431),
   de441(441);
 
-  const EphemerisFamily(this.id);
+  const LunarTidalAccelerationModel(this.id);
   final int id;
 }
 

@@ -6,6 +6,7 @@ import '../packages/ephemeris/test/support/backend_scenario.dart';
 import '../packages/ephemeris/test/support/byte_sources_scenario.dart';
 import '../packages/ephemeris/test/support/calendar_time_scenario.dart';
 import '../packages/ephemeris/test/support/eclipse_scenario.dart';
+import '../packages/ephemeris/test/support/native_library.dart';
 import '../packages/ephemeris_bazi/test/support/web_backend_scenario.dart';
 import '../packages/ephemeris_ziwei/test/support/web_backend_scenario.dart';
 
@@ -43,11 +44,13 @@ Future<void> main(List<String> args) async {
   (result['results'] as List).addAll(exerciseEclipses(runtime));
   (result['results'] as List).addAll(exerciseBaziWeb(runtime));
   (result['results'] as List).addAll(exerciseZiweiWeb(runtime));
-  final tkc = File(
-    '${args[1]}/../../../../kepler/sbdb/sbdb-tier0-core.tkc1',
+  final tkc = companionDataFile(
+    args[1],
+    'kepler/sbdb/sbdb-tier0-core.tkc1',
   ).readAsBytesSync();
-  final stars = File(
-    '${args[1]}/../../../../stars/catalogs/lite/stars-bright-v5.tsc1',
+  final stars = companionDataFile(
+    args[1],
+    'stars/catalogs/lite/stars-bright-v5.tsc1',
   ).readAsBytesSync();
   (result['results'] as List).addAll(exerciseByteSources(runtime, tkc, stars));
   File(args[2]).writeAsStringSync(

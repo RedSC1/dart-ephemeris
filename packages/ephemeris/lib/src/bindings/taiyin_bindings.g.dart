@@ -690,6 +690,70 @@ class TaiyinBindings {
       _taiyin_context_set_delta_t_modelPtr
           .asFunction<int Function(ffi.Pointer<taiyin_context>, int, int)>();
 
+  int taiyin_context_set_lunar_tidal_acceleration(
+    ffi.Pointer<taiyin_context> context,
+    int mode,
+    double arcsec_per_century2,
+  ) {
+    return _taiyin_context_set_lunar_tidal_acceleration(
+      context,
+      mode,
+      arcsec_per_century2,
+    );
+  }
+
+  late final _taiyin_context_set_lunar_tidal_accelerationPtr =
+      _lookup<
+        ffi.NativeFunction<
+          taiyin_call_result Function(
+            ffi.Pointer<taiyin_context>,
+            ffi.Int32,
+            ffi.Double,
+          )
+        >
+      >('taiyin_context_set_lunar_tidal_acceleration');
+  late final _taiyin_context_set_lunar_tidal_acceleration =
+      _taiyin_context_set_lunar_tidal_accelerationPtr
+          .asFunction<int Function(ffi.Pointer<taiyin_context>, int, double)>();
+
+  int taiyin_register_lunar_tidal_acceleration(
+    int model_id,
+    double arcsec_per_century2,
+  ) {
+    return _taiyin_register_lunar_tidal_acceleration(
+      model_id,
+      arcsec_per_century2,
+    );
+  }
+
+  late final _taiyin_register_lunar_tidal_accelerationPtr =
+      _lookup<
+        ffi.NativeFunction<taiyin_call_result Function(ffi.Int32, ffi.Double)>
+      >('taiyin_register_lunar_tidal_acceleration');
+  late final _taiyin_register_lunar_tidal_acceleration =
+      _taiyin_register_lunar_tidal_accelerationPtr
+          .asFunction<int Function(int, double)>();
+
+  int taiyin_context_set_lunar_tidal_acceleration_model(
+    ffi.Pointer<taiyin_context> context,
+    int model_id,
+  ) {
+    return _taiyin_context_set_lunar_tidal_acceleration_model(
+      context,
+      model_id,
+    );
+  }
+
+  late final _taiyin_context_set_lunar_tidal_acceleration_modelPtr =
+      _lookup<
+        ffi.NativeFunction<
+          taiyin_call_result Function(ffi.Pointer<taiyin_context>, ffi.Int32)
+        >
+      >('taiyin_context_set_lunar_tidal_acceleration_model');
+  late final _taiyin_context_set_lunar_tidal_acceleration_model =
+      _taiyin_context_set_lunar_tidal_acceleration_modelPtr
+          .asFunction<int Function(ffi.Pointer<taiyin_context>, int)>();
+
   int taiyin_context_set_tdb_model(
     ffi.Pointer<taiyin_context> context,
     int tdb_model_id,
@@ -1507,6 +1571,102 @@ class TaiyinBindings {
               int,
               int,
               int,
+              ffi.Pointer<taiyin_house_result>,
+            )
+          >();
+
+  int taiyin_calc_sidereal_houses_ut_ex(
+    ffi.Pointer<taiyin_context> context,
+    ffi.Pointer<taiyin_split_julian_date> jd_ut,
+    int house_system_id,
+    int ayanamsha_id,
+    int sidereal_flags,
+    ffi.Pointer<taiyin_split_julian_date> reference_epoch_jd,
+    ffi.Pointer<taiyin_house_result> out,
+  ) {
+    return _taiyin_calc_sidereal_houses_ut_ex(
+      context,
+      jd_ut,
+      house_system_id,
+      ayanamsha_id,
+      sidereal_flags,
+      reference_epoch_jd,
+      out,
+    );
+  }
+
+  late final _taiyin_calc_sidereal_houses_ut_exPtr =
+      _lookup<
+        ffi.NativeFunction<
+          taiyin_call_result Function(
+            ffi.Pointer<taiyin_context>,
+            ffi.Pointer<taiyin_split_julian_date>,
+            ffi.Int32,
+            ffi.Int32,
+            ffi.Uint64,
+            ffi.Pointer<taiyin_split_julian_date>,
+            ffi.Pointer<taiyin_house_result>,
+          )
+        >
+      >('taiyin_calc_sidereal_houses_ut_ex');
+  late final _taiyin_calc_sidereal_houses_ut_ex =
+      _taiyin_calc_sidereal_houses_ut_exPtr
+          .asFunction<
+            int Function(
+              ffi.Pointer<taiyin_context>,
+              ffi.Pointer<taiyin_split_julian_date>,
+              int,
+              int,
+              int,
+              ffi.Pointer<taiyin_split_julian_date>,
+              ffi.Pointer<taiyin_house_result>,
+            )
+          >();
+
+  int taiyin_calc_sidereal_houses_tt_ex(
+    ffi.Pointer<taiyin_context> context,
+    ffi.Pointer<taiyin_split_julian_date> jd_tt,
+    int house_system_id,
+    int ayanamsha_id,
+    int sidereal_flags,
+    ffi.Pointer<taiyin_split_julian_date> reference_epoch_jd,
+    ffi.Pointer<taiyin_house_result> out,
+  ) {
+    return _taiyin_calc_sidereal_houses_tt_ex(
+      context,
+      jd_tt,
+      house_system_id,
+      ayanamsha_id,
+      sidereal_flags,
+      reference_epoch_jd,
+      out,
+    );
+  }
+
+  late final _taiyin_calc_sidereal_houses_tt_exPtr =
+      _lookup<
+        ffi.NativeFunction<
+          taiyin_call_result Function(
+            ffi.Pointer<taiyin_context>,
+            ffi.Pointer<taiyin_split_julian_date>,
+            ffi.Int32,
+            ffi.Int32,
+            ffi.Uint64,
+            ffi.Pointer<taiyin_split_julian_date>,
+            ffi.Pointer<taiyin_house_result>,
+          )
+        >
+      >('taiyin_calc_sidereal_houses_tt_ex');
+  late final _taiyin_calc_sidereal_houses_tt_ex =
+      _taiyin_calc_sidereal_houses_tt_exPtr
+          .asFunction<
+            int Function(
+              ffi.Pointer<taiyin_context>,
+              ffi.Pointer<taiyin_split_julian_date>,
+              int,
+              int,
+              int,
+              ffi.Pointer<taiyin_split_julian_date>,
               ffi.Pointer<taiyin_house_result>,
             )
           >();
@@ -15701,11 +15861,13 @@ sealed class taiyin_precession_model_id {
   static const TAIYIN_PRECESSION_IAU_2006 = 1;
   static const TAIYIN_PRECESSION_IAU_1976 = 2;
   static const TAIYIN_PRECESSION_NEWCOMB_1895 = 3;
+  static const TAIYIN_PRECESSION_IAU_2000 = 4;
 }
 
 sealed class taiyin_nutation_model_id {
   static const TAIYIN_NUTATION_IAU_2000B = 0;
   static const TAIYIN_NUTATION_IAU_2000A = 1;
+  static const TAIYIN_NUTATION_IAU_1980 = 2;
 }
 
 sealed class taiyin_tdb_model_id {
@@ -15720,12 +15882,45 @@ sealed class taiyin_frame_route_id {
 
 sealed class taiyin_delta_t_model_id {
   static const TAIYIN_DELTA_T_ESTIMATED_DEFAULT = 0;
+  static const TAIYIN_DELTA_T_ESTIMATED_DE441 = 1;
 }
 
 sealed class taiyin_ephemeris_family_id {
   static const TAIYIN_EPHEMERIS_FAMILY_UNKNOWN = 0;
+  static const TAIYIN_EPHEMERIS_FAMILY_DE200 = 200;
+  static const TAIYIN_EPHEMERIS_FAMILY_DE245 = 245;
+  static const TAIYIN_EPHEMERIS_FAMILY_DE403 = 403;
+  static const TAIYIN_EPHEMERIS_FAMILY_DE404 = 404;
+  static const TAIYIN_EPHEMERIS_FAMILY_DE405 = 405;
+  static const TAIYIN_EPHEMERIS_FAMILY_DE406 = 406;
+  static const TAIYIN_EPHEMERIS_FAMILY_DE421 = 421;
+  static const TAIYIN_EPHEMERIS_FAMILY_DE422 = 422;
+  static const TAIYIN_EPHEMERIS_FAMILY_DE430 = 430;
   static const TAIYIN_EPHEMERIS_FAMILY_DE431 = 431;
+  static const TAIYIN_EPHEMERIS_FAMILY_DE440 = 440;
   static const TAIYIN_EPHEMERIS_FAMILY_DE441 = 441;
+  static const TAIYIN_EPHEMERIS_FAMILY_DE442 = 442;
+}
+
+sealed class taiyin_lunar_tidal_acceleration_mode {
+  static const TAIYIN_LUNAR_TIDAL_FROM_EPHEMERIS_FAMILY = 0;
+  static const TAIYIN_LUNAR_TIDAL_UNADJUSTED = 1;
+  static const TAIYIN_LUNAR_TIDAL_EXPLICIT = 2;
+}
+
+sealed class taiyin_lunar_tidal_acceleration_model_id {
+  static const TAIYIN_LUNAR_TIDAL_MODEL_DE200 = 200;
+  static const TAIYIN_LUNAR_TIDAL_MODEL_DE245 = 245;
+  static const TAIYIN_LUNAR_TIDAL_MODEL_DE403 = 403;
+  static const TAIYIN_LUNAR_TIDAL_MODEL_DE404 = 404;
+  static const TAIYIN_LUNAR_TIDAL_MODEL_DE405 = 405;
+  static const TAIYIN_LUNAR_TIDAL_MODEL_DE406 = 406;
+  static const TAIYIN_LUNAR_TIDAL_MODEL_DE421 = 421;
+  static const TAIYIN_LUNAR_TIDAL_MODEL_DE422 = 422;
+  static const TAIYIN_LUNAR_TIDAL_MODEL_DE430 = 430;
+  static const TAIYIN_LUNAR_TIDAL_MODEL_DE431 = 431;
+  static const TAIYIN_LUNAR_TIDAL_MODEL_DE441 = 441;
+  static const TAIYIN_LUNAR_TIDAL_MODEL_CUSTOM_START = 1000;
 }
 
 sealed class taiyin_refraction_model_id {
@@ -15739,6 +15934,26 @@ sealed class taiyin_refraction_model_id {
 sealed class taiyin_heliacal_visibility_model_id {
   static const TAIYIN_HELIACAL_VISIBILITY_BELOKRYLOV_2011 = 0;
   static const TAIYIN_HELIACAL_VISIBILITY_SCHAEFER_1993 = 1;
+}
+
+sealed class taiyin_heliacal_extinction_model_id {
+  static const TAIYIN_HELIACAL_EXTINCTION_BELOKRYLOV_2011 = 0;
+  static const TAIYIN_HELIACAL_EXTINCTION_SCHAEFER_2000 = 1;
+}
+
+sealed class taiyin_heliacal_twilight_model_id {
+  static const TAIYIN_HELIACAL_TWILIGHT_BELOKRYLOV_2011 = 0;
+  static const TAIYIN_HELIACAL_TWILIGHT_SCHAEFER_1993 = 1;
+}
+
+sealed class taiyin_heliacal_moonlight_model_id {
+  static const TAIYIN_HELIACAL_MOONLIGHT_NONE = 0;
+  static const TAIYIN_HELIACAL_MOONLIGHT_KRISCIUNAS_SCHAEFER_1991 = 1;
+}
+
+sealed class taiyin_heliacal_visual_threshold_model_id {
+  static const TAIYIN_HELIACAL_VISUAL_THRESHOLD_BELOKRYLOV_2011 = 0;
+  static const TAIYIN_HELIACAL_VISUAL_THRESHOLD_HECHT_1947 = 1;
 }
 
 sealed class taiyin_aberration_model_id {
@@ -15765,11 +15980,13 @@ sealed class taiyin_eclipse_shadow_model_id {
   static const TAIYIN_ECLIPSE_SHADOW_CHAUVENET = 1;
   static const TAIYIN_ECLIPSE_SHADOW_GEOMETRIC = 2;
   static const TAIYIN_ECLIPSE_SHADOW_RAW_DANJON = 3;
+  static const TAIYIN_ECLIPSE_SHADOW_CUSTOM_START = 1000;
 }
 
 sealed class taiyin_eclipse_moon_radius_model_id {
   static const TAIYIN_ECLIPSE_MOON_ALMANAC = 0;
   static const TAIYIN_ECLIPSE_MOON_MEAN = 1;
+  static const TAIYIN_ECLIPSE_MOON_CUSTOM_START = 1000;
 }
 
 final class taiyin_observer_location extends ffi.Struct {

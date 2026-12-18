@@ -188,9 +188,14 @@ List<Map<String, Object?>> exerciseByteSources(
 
     runtime.addSourceBytes('minor-bodies.tkc1', tkc);
     tkc.fillRange(0, tkc.length, 0);
+    // These files supply heliocentric states. This setup has OPM2 data, not
+    // the named DE SPK required by the core's Kepler-to-SSB composition.
+    // Test byte parsing and the explicitly supported geometric route.
+    ctx.configuration.setGeocentricObserver(observerId: 10, centerId: 10);
     final ceres = ctx.position.atTt(
       const _Target(2000001),
       TtJulianDate.fromDouble(2460409.25),
+      flags: {PositionFlag.xyz, PositionFlag.truePosition},
     );
     require(
       ceres.value.values.every((v) => v.isFinite),
@@ -205,6 +210,7 @@ List<Map<String, Object?>> exerciseByteSources(
     final orbit = ctx.position.atTt(
       const _Target(2000999),
       TtJulianDate.fromDouble(2451545),
+      flags: {PositionFlag.xyz, PositionFlag.truePosition},
     );
     require(
       orbit.value.values.every((v) => v.isFinite),
