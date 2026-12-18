@@ -1,7 +1,8 @@
 # Taiyin 1.4.0 integration
 
-Build all three native modules from the same C++ 1.4.0 checkout. The public
-release tag is required before running the remote native release build.
+Build all three native modules from the same C++ 1.4.0 checkout. The workflow
+pins the immutable public commit `85bd24c3b15c29be917f56950ee965195c27089a`;
+the release tag is not required for development validation.
 
 ```dart
 context.time.setDeltaTModel(
