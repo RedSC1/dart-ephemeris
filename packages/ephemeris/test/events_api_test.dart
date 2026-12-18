@@ -5,8 +5,7 @@ import 'package:test/test.dart';
 import 'support/native_library.dart';
 
 void main() {
-  const majorBodiesPath =
-      '../taiyin-ephemeris/data/ephemerides/opm2/major-bodies/600y';
+  final majorBodiesPath = de441FixturePath;
 
   group(
     'EventsApi native integration',
@@ -17,7 +16,7 @@ void main() {
       setUp(() {
         runtime = Ephemeris.open(
           libraryPath: libraryPath,
-          options: const RuntimeOptions(
+          options: RuntimeOptions(
             sourcePaths: [majorBodiesPath],
             loadPackagedData: false,
             loadBuiltinEop: false,

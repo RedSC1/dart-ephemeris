@@ -5,9 +5,7 @@ import 'package:test/test.dart';
 import 'support/native_library.dart';
 
 void main() {
-  final opm2DataPath =
-      Platform.environment['TAIYIN_OPM2_DATA_DIR'] ??
-      '../taiyin-ephemeris/data/ephemerides/opm2/major-bodies/600y';
+  final opm2DataPath = de441FixturePath;
   final opm2DataAvailable = Directory(opm2DataPath).existsSync();
 
   group(
@@ -256,7 +254,7 @@ void main() {
     skip: !nativeLibraryAvailable
         ? 'Set TAIYIN_TEST_LIBRARY to a built Taiyin shared library.'
         : !opm2DataAvailable
-        ? 'Set TAIYIN_OPM2_DATA_DIR to the major-bodies/600y data directory.'
+        ? 'Set TAIYIN_OPM2_DATA_DIR to the tests/data/de441-600y fixture directory.'
         : false,
   );
 }

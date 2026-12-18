@@ -36,3 +36,14 @@ bool get baselineLibraryAvailable => File(baselineLibraryPath).existsSync();
 /// Skip message for native-integration groups whose library is unavailable.
 const String libraryUnavailableSkip =
     'Set TAIYIN_TEST_LIBRARY to a built Taiyin shared library.';
+
+/// DE441 regression fixture, separate from the default DE442 data directory.
+/// The current pinned v1.3.0 core still requires the legacy layout.
+String get de441FixturePath {
+  final override = Platform.environment['TAIYIN_OPM2_DATA_DIR'];
+  if (override != null) return override;
+  const fixture = '../taiyin-ephemeris/tests/data/de441-600y';
+  if (Directory(fixture).existsSync()) return fixture;
+  const legacy = '../taiyin-ephemeris/data/ephemerides/opm2/major-bodies/600y';
+  return Directory(legacy).existsSync() ? legacy : fixture;
+}

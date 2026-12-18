@@ -307,6 +307,11 @@ dart test packages/ephemeris_bazi/test
 dart test packages/ephemeris_ziwei/test
 ```
 
+Integration tests that require DE441 use the native source checkout's
+`tests/data/de441-600y` fixture, with a legacy-path fallback for the currently
+pinned core. Set `TAIYIN_OPM2_DATA_DIR` to override the path. The fixture is
+not bundled in the Dart package.
+
 Pull requests run formatting, analysis, and dartdoc generation. The complete
 macOS/Linux/Windows native integration matrix runs only through a manual
 `workflow_dispatch` or a `v*` release tag.

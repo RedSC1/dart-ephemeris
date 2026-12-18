@@ -176,7 +176,12 @@ jobs:
           echo "TAIYIN_BASELINE_LIBRARY=$stage/libtaiyin.dylib" >> "$GITHUB_ENV"
           echo "TAIYIN_BAZI_LIBRARY_PATH=$stage/libtaiyin_bazi.dylib" >> "$GITHUB_ENV"
           echo "TAIYIN_ZIWEI_LIBRARY_PATH=$stage/libtaiyin_ziwei.dylib" >> "$GITHUB_ENV"
-          echo "TAIYIN_OPM2_DATA_DIR=$GITHUB_WORKSPACE/native-core/data/ephemerides/opm2/major-bodies/600y" >> "$GITHUB_ENV"
+          fixture="$GITHUB_WORKSPACE/native-core/tests/data/de441-600y"
+          if [ ! -d "$fixture" ]; then
+            fixture="$GITHUB_WORKSPACE/native-core/data/ephemerides/opm2/major-bodies/600y"
+          fi
+          test -d "$fixture"
+          echo "TAIYIN_OPM2_DATA_DIR=$fixture" >> "$GITHUB_ENV"
           echo "DYLD_LIBRARY_PATH=$stage" >> "$GITHUB_ENV"
           ln -s "$GITHUB_WORKSPACE/native-core" "$GITHUB_WORKSPACE/../taiyin-ephemeris"
 
@@ -192,7 +197,12 @@ jobs:
           echo "TAIYIN_BASELINE_LIBRARY=$stage/libtaiyin.so" >> "$GITHUB_ENV"
           echo "TAIYIN_BAZI_LIBRARY_PATH=$stage/libtaiyin_bazi.so" >> "$GITHUB_ENV"
           echo "TAIYIN_ZIWEI_LIBRARY_PATH=$stage/libtaiyin_ziwei.so" >> "$GITHUB_ENV"
-          echo "TAIYIN_OPM2_DATA_DIR=$GITHUB_WORKSPACE/native-core/data/ephemerides/opm2/major-bodies/600y" >> "$GITHUB_ENV"
+          fixture="$GITHUB_WORKSPACE/native-core/tests/data/de441-600y"
+          if [ ! -d "$fixture" ]; then
+            fixture="$GITHUB_WORKSPACE/native-core/data/ephemerides/opm2/major-bodies/600y"
+          fi
+          test -d "$fixture"
+          echo "TAIYIN_OPM2_DATA_DIR=$fixture" >> "$GITHUB_ENV"
           echo "LD_LIBRARY_PATH=$stage" >> "$GITHUB_ENV"
           ln -s "$GITHUB_WORKSPACE/native-core" "$GITHUB_WORKSPACE/../taiyin-ephemeris"
 
@@ -205,7 +215,12 @@ jobs:
           "TAIYIN_BASELINE_LIBRARY=$stage\taiyin.dll" | Out-File -FilePath $env:GITHUB_ENV -Append
           "TAIYIN_BAZI_LIBRARY_PATH=$stage\taiyin_bazi.dll" | Out-File -FilePath $env:GITHUB_ENV -Append
           "TAIYIN_ZIWEI_LIBRARY_PATH=$stage\taiyin_ziwei.dll" | Out-File -FilePath $env:GITHUB_ENV -Append
-          "TAIYIN_OPM2_DATA_DIR=$env:GITHUB_WORKSPACE\native-core\data\ephemerides\opm2\major-bodies\600y" | Out-File -FilePath $env:GITHUB_ENV -Append
+          $fixture = Join-Path $env:GITHUB_WORKSPACE 'native-core\tests\data\de441-600y'
+          if (-not (Test-Path -PathType Container $fixture)) {
+            $fixture = Join-Path $env:GITHUB_WORKSPACE 'native-core\data\ephemerides\opm2\major-bodies\600y'
+          }
+          if (-not (Test-Path -PathType Container $fixture)) { throw 'DE441 test fixture missing' }
+          "TAIYIN_OPM2_DATA_DIR=$fixture" | Out-File -FilePath $env:GITHUB_ENV -Append
           "PATH=$stage;$env:PATH" | Out-File -FilePath $env:GITHUB_ENV -Append
           New-Item -ItemType Junction `
             -Path (Join-Path $env:GITHUB_WORKSPACE '..\taiyin-ephemeris') `

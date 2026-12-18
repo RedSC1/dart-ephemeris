@@ -9,7 +9,7 @@ void main() {
   const nativeDataRoot = '../taiyin-ephemeris/data';
   const fixedCatalogPath =
       '$nativeDataRoot/stars/catalogs/stars-fixed-traditional.tsc1';
-  const majorBodiesPath = '$nativeDataRoot/ephemerides/opm2/major-bodies/600y';
+  final majorBodiesPath = de441FixturePath;
 
   group(
     'Ephemeris Star API native integration',
@@ -24,7 +24,7 @@ void main() {
       setUp(() {
         runtime = Ephemeris.open(
           libraryPath: libraryPath,
-          options: const RuntimeOptions(
+          options: RuntimeOptions(
             sourcePaths: [majorBodiesPath],
             loadPackagedData: false,
           ),
