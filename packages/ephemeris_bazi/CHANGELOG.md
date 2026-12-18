@@ -1,3 +1,7 @@
+## 1.4.0
+
+- Require ephemeris 1.4.0 and use the matching Taiyin C++ 1.4.0 BaZi module.
+
 ## 1.3.0
 
 - License the original Dart binding and documentation under Apache-2.0.

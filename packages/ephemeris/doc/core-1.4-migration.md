@@ -1,8 +1,8 @@
 # Taiyin 1.4.0 integration
 
 Build all three native modules from the same C++ 1.4.0 checkout. The workflow
-pins the immutable public commit `85bd24c3b15c29be917f56950ee965195c27089a`;
-the release tag is not required for development validation.
+pins the immutable public commit `4aa7c050e1c76813816a49cf077784e92b3be40c`;
+this revision is the published `v1.4.0` tag.
 
 ```dart
 context.time.setDeltaTModel(

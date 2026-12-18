@@ -19,12 +19,11 @@ configuration, and the selected reference frame. Event times and eclipse
 contacts add root-solving, body-radius, shadow, lunar-limb, and refraction
 conventions.
 
-The optional full-range DE441 OPM2 package has a denser source-validation
-report: 343,522,304 geometric angular samples, a largest per-body worst-shard
-p99 of **0.001755″**, and a largest observed sample error of **0.003545″**.
-These are native data-product measurements, not a separate Dart API benchmark
-or an error bound between sampled epochs. See the
-[data validation report](https://github.com/RedSC1/taiyin-ephemeris/blob/v1.0.0/docs/ephemeris_data_packages.md).
+The optional full-range DE441 OPM2 v2 package has sampled maximum angular
+errors of **0.000379″** geocentric geometric, **0.000246″** heliocentric
+geometric, and **0.000376″** geocentric apparent. These are native data-product
+measurements, not a separate Dart API benchmark or an error bound between
+sampled epochs. See the [data validation report](https://github.com/RedSC1/taiyin-ephemeris/blob/v1.4.0/docs/ephemeris_data_packages.md).
 
 ## Built-in model accuracy
 
@@ -89,7 +88,7 @@ diagnostic instead of assuming which file won route selection.
 ## Full-range DE441 compressed data
 
 The separately downloadable
-[full-range DE441 OPM2 release](https://github.com/RedSC1/taiyin-ephemeris/releases/tag/opm2-de441-full-v1)
+[full-range DE441 OPM2 release](https://github.com/RedSC1/taiyin-ephemeris/releases/tag/opm2-de441-full-v2)
 covers approximately 13,200 BCE through 17,191 CE. It is not included in the
 Dart packages. Extract it and register its directory with
 `Ephemeris.addSourcePath()`, or load an original NASA/JPL BSP/SPK kernel or
