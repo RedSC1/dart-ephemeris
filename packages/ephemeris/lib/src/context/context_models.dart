@@ -15,7 +15,8 @@ enum PrecessionModel {
   vondrak2011(0),
   iau2006(1),
   iau1976(2),
-  newcomb1895(3);
+  newcomb1895(3),
+  iau2000(4);
 
   const PrecessionModel(this.id);
 
@@ -25,10 +26,44 @@ enum PrecessionModel {
 /// Nutation model used by apparent and coordinate calculations.
 enum NutationModel {
   iau2000B(0),
-  iau2000A(1);
+  iau2000A(1),
+  iau1980(2);
 
   const NutationModel(this.id);
 
+  final int id;
+}
+
+/// Component IDs reported by heliacal visibility profiles (not independent selectors).
+enum HeliacalExtinctionModel {
+  belokrylov2011(0),
+  schaefer2000(1);
+
+  const HeliacalExtinctionModel(this.id);
+  final int id;
+}
+
+enum HeliacalTwilightModel {
+  belokrylov2011(0),
+  schaefer1993(1);
+
+  const HeliacalTwilightModel(this.id);
+  final int id;
+}
+
+enum HeliacalMoonlightModel {
+  none(0),
+  krisciunasSchaefer1991(1);
+
+  const HeliacalMoonlightModel(this.id);
+  final int id;
+}
+
+enum HeliacalVisualThresholdModel {
+  belokrylov2011(0),
+  hecht1947(1);
+
+  const HeliacalVisualThresholdModel(this.id);
   final int id;
 }
 

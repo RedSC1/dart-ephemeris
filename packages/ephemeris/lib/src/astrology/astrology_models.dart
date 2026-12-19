@@ -116,7 +116,10 @@ enum SiderealReferencePlane {
   solarSystemInvariable(1 << 33, true),
 
   /// The fixed, non-nutated mean ecliptic of J2000.0.
-  meanEclipticJ2000(1 << 34, false);
+  meanEclipticJ2000(1 << 34, false),
+
+  /// Reference-model ecliptic of the calculation date.
+  referenceEclipticOfDate(1 << 38, false);
 
   const SiderealReferencePlane(
     this.nativeFlagMask,

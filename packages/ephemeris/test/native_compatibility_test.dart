@@ -129,6 +129,7 @@ void main() {
           directSymbols
               .difference(taiyinRequiredAbi9Symbols)
               .difference(taiyinOptionalAstrologySymbols)
+              .difference(taiyinOptionalTimeSymbols)
               .toList()
             ..sort();
       expect(
@@ -139,6 +140,7 @@ void main() {
             'opening the library or when using an additive feature.',
       );
       expect(taiyinOptionalAstrologySymbols.difference(directSymbols), isEmpty);
+      expect(taiyinOptionalTimeSymbols.difference(directSymbols), isEmpty);
       expect(
         taiyinOptionalAstrologySymbols.intersection(taiyinRequiredAbi9Symbols),
         isEmpty,

@@ -1,3 +1,9 @@
+## 1.4.0
+
+- Ship Taiyin C++ 1.4.0 (C ABI 11), including updated eclipse and ephemeris evaluation.
+- Expose lunar tidal acceleration and Delta-T selection, extra astrology options,
+  and precise local eclipse visibility.
+
 ## 1.3.0
 
 - Use a stable Dart FFI bridge for custom evaluators. Worker isolates still

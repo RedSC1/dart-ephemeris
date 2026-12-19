@@ -10,10 +10,19 @@ const int taiyinZiweiCapability = 1 << 18;
 const Set<String> taiyinOptionalAstrologySymbols = {
   'taiyin_calc_sidereal_houses_ut',
   'taiyin_calc_sidereal_houses_tt',
+  'taiyin_calc_sidereal_houses_ut_ex',
+  'taiyin_calc_sidereal_houses_tt_ex',
   'taiyin_calc_house_position_from_ecliptic',
   'taiyin_calc_house_position_geometric_ut',
   'taiyin_calc_house_position_geometric_tt',
   'taiyin_register_reference_epoch_ayanamsha_model',
+};
+
+/// Taiyin 1.4 time-model additions, checked only when called.
+const Set<String> taiyinOptionalTimeSymbols = {
+  'taiyin_context_set_lunar_tidal_acceleration',
+  'taiyin_context_set_lunar_tidal_acceleration_model',
+  'taiyin_register_lunar_tidal_acceleration',
 };
 
 /// Symbols required by the ABI-11 native baseline used by this package.

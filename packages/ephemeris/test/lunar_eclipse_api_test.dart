@@ -3,8 +3,7 @@ import 'package:test/test.dart';
 import 'support/native_library.dart';
 
 void main() {
-  const nativeDataRoot = '../taiyin-ephemeris/data';
-  const majorBodiesPath = '$nativeDataRoot/ephemerides/opm2/major-bodies/600y';
+  final majorBodiesPath = de441FixturePath;
   const beijing = ObserverLocation(
     longitudeDegrees: 116.4074,
     latitudeDegrees: 39.9042,
@@ -18,7 +17,7 @@ void main() {
     setUp(() {
       runtime = Ephemeris.open(
         libraryPath: libraryPath,
-        options: const RuntimeOptions(
+        options: RuntimeOptions(
           sourcePaths: [majorBodiesPath],
           loadPackagedData: false,
           loadBuiltinEop: false,

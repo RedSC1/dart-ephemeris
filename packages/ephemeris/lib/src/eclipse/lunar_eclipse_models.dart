@@ -76,7 +76,10 @@ enum LunarEclipseSearchOption {
 /// Options for deriving local lunar-eclipse visibility.
 enum LocalLunarEclipseVisibilityOption {
   /// Applies the context's atmospheric refraction model to Moon altitudes.
-  refraction(137438953472);
+  refraction(137438953472),
+
+  /// Use full horizon searches instead of the default fast visibility path.
+  preciseVisibility(549755813888);
 
   const LocalLunarEclipseVisibilityOption(this.mask);
 

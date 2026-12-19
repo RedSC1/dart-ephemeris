@@ -6,7 +6,7 @@ import 'support/native_library.dart';
 
 void main() {
   const nativeDataRoot = '../taiyin-ephemeris/data';
-  const majorBodiesPath = '$nativeDataRoot/ephemerides/opm2/major-bodies/600y';
+  final majorBodiesPath = de441FixturePath;
   const lunarLimbPath = '$nativeDataRoot/lunar-limb/kaguya_lalt_16ppd.tll1';
   final lunarLimbAvailable = File(lunarLimbPath).existsSync();
   const mazatlan = ObserverLocation(
@@ -22,7 +22,7 @@ void main() {
     setUp(() {
       runtime = Ephemeris.open(
         libraryPath: libraryPath,
-        options: const RuntimeOptions(
+        options: RuntimeOptions(
           sourcePaths: [majorBodiesPath],
           loadPackagedData: false,
           loadBuiltinEop: false,
@@ -189,7 +189,7 @@ void main() {
           localUt.visibility,
           contains(LocalSolarEclipseVisibilityFlag.visibleAtObserver),
         );
-        expect(localUt.magnitude, closeTo(1.057846292, 1e-4));
+        expect(localUt.magnitude, closeTo(1.0574259194850435, 1e-4));
         expect(localUt.obscuration, closeTo(1, 1e-6));
         expect(localUt.durationSeconds, greaterThan(200));
         expect(localUt.sunAltitudeDegrees, greaterThan(0));
@@ -426,14 +426,14 @@ void main() {
         );
 
         expect(elements.tHours, 0);
-        // Updated for the native model-consistent long-term precession path.
-        expect(elements.x, closeTo(0.15822277776121665, 1e-9));
-        expect(elements.y, closeTo(0.3044938492945148, 1e-9));
-        expect(elements.zeta, closeTo(56.410877306293, 1e-8));
-        expect(elements.dDegrees, closeTo(-7.590825674384668, 1e-9));
-        expect(elements.muDegrees, closeTo(273.994330026533, 1e-8));
-        expect(elements.l1, closeTo(0.535736741366, 1e-9));
-        expect(elements.l2, closeTo(0.010590415175, 1e-9));
+        // Taiyin 1.4.0: corrected apparent geometry and mean lunar radius.
+        expect(elements.x, closeTo(0.15822301820937645, 1e-9));
+        expect(elements.y, closeTo(0.30449433087247685, 1e-9));
+        expect(elements.zeta, closeTo(56.41096592495164, 1e-8));
+        expect(elements.dDegrees, closeTo(-7.5908256726316585, 1e-9));
+        expect(elements.muDegrees, closeTo(273.9943302135579, 1e-8));
+        expect(elements.l1, closeTo(0.5356281735286934, 1e-9));
+        expect(elements.l2, closeTo(0.010481878777776408, 1e-9));
         expect(
           polynomial.referenceEpoch.toDouble(),
           closeTo(center.toDouble(), 1e-12),

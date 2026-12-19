@@ -63,11 +63,13 @@ void main() {
             File('$dataRoot/$name.opm2').readAsBytesSync(),
           );
         }
-        final tkc = File(
-          '$dataRoot/../../../../kepler/sbdb/sbdb-tier0-core.tkc1',
+        final tkc = companionDataFile(
+          dataRoot!,
+          'kepler/sbdb/sbdb-tier0-core.tkc1',
         ).readAsBytesSync();
-        final stars = File(
-          '$dataRoot/../../../../stars/catalogs/lite/stars-bright-v5.tsc1',
+        final stars = companionDataFile(
+          dataRoot,
+          'stars/catalogs/lite/stars-bright-v5.tsc1',
         ).readAsBytesSync();
         expect(exerciseByteSources(runtime, tkc, stars), hasLength(6));
         expect(exerciseCalendarTime(runtime), hasLength(213));

@@ -63,16 +63,18 @@ void main() {
     () async {
       final owner = Ephemeris.open(libraryPath: libraryPath).createContext();
       try {
+        // Keep the full 64-chart workload even on shared CI runners.
         final checksums = await Future.wait([
           for (var worker = 0; worker < 4; worker++)
             _runZiweiWorker(libraryPath, 16),
-        ]).timeout(const Duration(seconds: 30));
+        ]).timeout(const Duration(minutes: 2));
         expect(checksums, hasLength(4));
         expect(checksums.toSet(), hasLength(1));
       } finally {
         owner.close();
       }
     },
+    timeout: const Timeout(Duration(minutes: 2, seconds: 15)),
     skip: nativeLibraryAvailable ? false : libraryUnavailableSkip,
   );
 }

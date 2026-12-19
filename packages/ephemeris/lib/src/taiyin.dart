@@ -101,7 +101,7 @@ final class EphemerisContext implements Finalizable {
       _contextFinalizer.attach(this, _context.cast(), detach: this);
       finalizerAttached = true;
       time = Time.internal(
-        NativeTimeBackend(_bindings, _context),
+        NativeTimeBackend(_bindings, _context, _library),
         _ensureOpen,
         (call) {
           _completeBackendCall(call);

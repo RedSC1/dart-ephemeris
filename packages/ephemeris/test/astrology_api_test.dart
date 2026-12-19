@@ -172,6 +172,22 @@ void main() {
             )
             .value;
         expect(fromUt1.requestedSystem, HouseSystem.meridian);
+        final fixed = api
+            .siderealHousesAtTt(
+              ttFromUt1,
+              system: HouseSystem.meridian,
+              ayanamsha: Ayanamsha.lahiri,
+              referencePlane: SiderealReferencePlane.meanEclipticJ2000,
+            )
+            .value;
+        expect(fixed.cuspLongitudesRadians, hasLength(12));
+        expect(
+          () => api.siderealHousesAtTt(
+            ttFromUt1,
+            referencePlane: SiderealReferencePlane.meanEclipticAtEpoch,
+          ),
+          throwsArgumentError,
+        );
         expect(fromUt1.armcRadians, closeTo(tropical.armcRadians, 1e-12));
         expect(fromUt1.ascendantRadians, isNot(tropical.ascendantRadians));
         expect(

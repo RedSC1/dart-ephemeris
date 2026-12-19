@@ -42,7 +42,7 @@ void _requireAstrologySymbol(DynamicLibrary library, String symbol) {
   if (!library.providesSymbol(symbol)) {
     throw UnsupportedError(
       'The loaded Taiyin library lacks $symbol. '
-      'Pass a Taiyin 1.2.0 or newer native library to Ephemeris.open.',
+      'Pass a Taiyin library supporting this feature to Ephemeris.open.',
     );
   }
 }
@@ -578,16 +578,40 @@ final class AstrologyApi {
     AyanamshaModel ayanamsha = Ayanamsha.faganBradley,
     SiderealPrecessionPolicy precessionPolicy =
         SiderealPrecessionPolicy.compensateToReference,
+    SiderealReferencePlane referencePlane =
+        SiderealReferencePlane.meanEclipticOfDate,
+    SiderealReferenceEpoch? referenceEpoch,
   }) {
     _ensureOpen();
-    _requireAstrologySymbol(_library, 'taiyin_calc_sidereal_houses_ut');
+    if (referencePlane == SiderealReferencePlane.meanEclipticOfDate &&
+        referenceEpoch == null) {
+      _requireAstrologySymbol(_library, 'taiyin_calc_sidereal_houses_ut');
+      return _houses(
+        (arena, output) => _bindings.taiyin_calc_sidereal_houses_ut(
+          _context,
+          writeJulianDate(arena, ut1),
+          system.id,
+          ayanamsha.id,
+          precessionPolicy.nativeFlagMask,
+          output,
+        ),
+      );
+    }
+    final call = _resolveSiderealCall(
+      const {},
+      precessionPolicy,
+      referencePlane,
+      referenceEpoch,
+    );
+    _requireAstrologySymbol(_library, 'taiyin_calc_sidereal_houses_ut_ex');
     return _houses(
-      (arena, output) => _bindings.taiyin_calc_sidereal_houses_ut(
+      (arena, output) => _bindings.taiyin_calc_sidereal_houses_ut_ex(
         _context,
         writeJulianDate(arena, ut1),
         system.id,
         ayanamsha.id,
-        precessionPolicy.nativeFlagMask,
+        call.flags,
+        _writeReferenceEpoch(arena, call.referenceEpoch),
         output,
       ),
     );
@@ -601,16 +625,40 @@ final class AstrologyApi {
     AyanamshaModel ayanamsha = Ayanamsha.faganBradley,
     SiderealPrecessionPolicy precessionPolicy =
         SiderealPrecessionPolicy.compensateToReference,
+    SiderealReferencePlane referencePlane =
+        SiderealReferencePlane.meanEclipticOfDate,
+    SiderealReferenceEpoch? referenceEpoch,
   }) {
     _ensureOpen();
-    _requireAstrologySymbol(_library, 'taiyin_calc_sidereal_houses_tt');
+    if (referencePlane == SiderealReferencePlane.meanEclipticOfDate &&
+        referenceEpoch == null) {
+      _requireAstrologySymbol(_library, 'taiyin_calc_sidereal_houses_tt');
+      return _houses(
+        (arena, output) => _bindings.taiyin_calc_sidereal_houses_tt(
+          _context,
+          writeJulianDate(arena, tt),
+          system.id,
+          ayanamsha.id,
+          precessionPolicy.nativeFlagMask,
+          output,
+        ),
+      );
+    }
+    final call = _resolveSiderealCall(
+      const {},
+      precessionPolicy,
+      referencePlane,
+      referenceEpoch,
+    );
+    _requireAstrologySymbol(_library, 'taiyin_calc_sidereal_houses_tt_ex');
     return _houses(
-      (arena, output) => _bindings.taiyin_calc_sidereal_houses_tt(
+      (arena, output) => _bindings.taiyin_calc_sidereal_houses_tt_ex(
         _context,
         writeJulianDate(arena, tt),
         system.id,
         ayanamsha.id,
-        precessionPolicy.nativeFlagMask,
+        call.flags,
+        _writeReferenceEpoch(arena, call.referenceEpoch),
         output,
       ),
     );
