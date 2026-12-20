@@ -9,8 +9,8 @@ library.
 
 | | |
 |---|---|
-| Published source ref | public Taiyin tag `v1.4.0` |
-| Version | 1.4.0 |
+| Published source ref | public Taiyin tag `v1.4.1` |
+| Version | 1.4.1 |
 | C ABI | 11 |
 | Build | modular core (astronomy + Chinese calendar + Ganzhi) |
 | Platforms | macOS arm64, Linux x64, Windows x64 |
