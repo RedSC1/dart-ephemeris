@@ -10,8 +10,8 @@ permissions:
   contents: read
 
 env:
-  TAIYIN_CORE_VERSION: "1.4.0"
-  TAIYIN_CORE_REVISION: "4aa7c050e1c76813816a49cf077784e92b3be40c"
+  TAIYIN_CORE_VERSION: "1.4.1"
+  TAIYIN_CORE_REVISION: "c8d14c88e2198f5457157cb1c69fa448b807c8b8"
 
 concurrency:
   group: native-integration-${{ github.workflow }}-${{ github.ref }}

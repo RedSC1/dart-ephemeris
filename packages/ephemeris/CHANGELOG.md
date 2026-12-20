@@ -1,3 +1,8 @@
+## 1.4.1
+
+- Build against Taiyin C++ 1.4.1 (C ABI 11): solar eclipse map geometry,
+  future ΔT prediction and UTC civil calendar day-boundary fixes.
+
 ## 1.4.0
 
 - Ship Taiyin C++ 1.4.0 (C ABI 11), including updated eclipse and ephemeris evaluation.

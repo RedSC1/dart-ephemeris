@@ -565,6 +565,18 @@ void main() {
         expect(modeled.tdb.toDouble().isFinite, isTrue);
       });
 
+      test('uses the 1.4.1 future Delta-T prediction', () {
+        for (final (year, expected) in [
+          (2000, 63.8285276),
+          (2027, 69.3090088),
+        ]) {
+          final scales = taiyin.time
+              .estimatedScalesFromUt1(AstroDateTime(year, 1, 1))
+              .value;
+          expect(scales.deltaTSeconds, closeTo(expected, 1e-9));
+        }
+      });
+
       test('round-trips TT and TDB models', () {
         final tt = JulianDate<TtScale>.fromDouble(2451545.0);
         for (final model in TdbModel.values) {

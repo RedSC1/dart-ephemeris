@@ -1,3 +1,7 @@
+## 1.4.1
+
+- Use ephemeris 1.4.1 and matching Taiyin C++ 1.4.1 BaZi modules.
+
 ## 1.4.0
 
 - Require ephemeris 1.4.0 and use the matching Taiyin C++ 1.4.0 BaZi module.
