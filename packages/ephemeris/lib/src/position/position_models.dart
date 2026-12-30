@@ -17,6 +17,7 @@ enum HamburgPlanet implements Target {
   admetos(2100000005),
   vulkanus(2100000006),
   poseidon(2100000007);
+
   const HamburgPlanet(this.id);
   @override
   final int id;

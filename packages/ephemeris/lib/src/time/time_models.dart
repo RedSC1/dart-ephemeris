@@ -3,11 +3,23 @@ import 'julian_date.dart';
 import 'time_scale.dart';
 
 /// Gregorian UTC label; leap validity is checked on conversion to TAI/TT.
+///
+/// The constructor excludes Gregorian 1582-10-05 through 1582-10-14,
+/// which [AstroDateTime] cannot represent in [calendarParts].
 final class UtcDateTime {
   final int mjd;
   final int nanosOfDay;
   UtcDateTime(this.mjd, this.nanosOfDay) {
     RangeError.checkValueInInterval(mjd, -678575, 2973483, 'mjd');
+    // Gregorian 1582-10-15 is MJD -100840; the previous ten labels were skipped.
+    const firstGregorianMjd = -100840;
+    if (mjd >= firstGregorianMjd - 10 && mjd < firstGregorianMjd) {
+      throw RangeError.value(
+        mjd,
+        'mjd',
+        'Date lies in the 1582 calendar reform gap',
+      );
+    }
     RangeError.checkValueInInterval(
       nanosOfDay,
       0,

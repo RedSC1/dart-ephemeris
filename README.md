@@ -349,6 +349,8 @@ final config = const ChineseCalendarConfig.localAstronomicalUtcOffset(
 (MJD and nanoseconds of day). Convert to TT with `ctx.time.utcDateTimeToTt(label).value` and back with
 `ctx.time.ttToUtcDateTime(tt).value`. TAI has matching methods. Physical conversions validate against
 the leap table starting in 1972; they do not estimate leap labels via UT1.
+Because `calendarParts()` returns an `AstroDateTime`, the constructor rejects
+1582-10-05 through 1582-10-14 (the calendar reform gap) with a `RangeError`.
 
 Download the optional [eight-orbit catalog](https://github.com/RedSC1/taiyin-ephemeris/tree/v1.6.0/extras/hamburg-neely) and call
 `runtime.addSourceBytes("hamburg-neely.tkc1", bytes)` before creating a context.

@@ -3,6 +3,26 @@ import 'package:test/test.dart';
 import 'support/native_library.dart';
 
 void main() {
+  test('UTC labels respect the AstroDateTime cutover at construction', () {
+    for (var day = 4; day <= 15; day++) {
+      final mjd =
+          DateTime.utc(1582, 10, day).millisecondsSinceEpoch ~/ 86400000 +
+          40587;
+      if (day > 4 && day < 15) {
+        expect(
+          () => UtcDateTime(mjd, 0),
+          throwsRangeError,
+          reason: '1582-10-$day',
+        );
+      } else {
+        final label = UtcDateTime(mjd, 123456789);
+        final parts = label.calendarParts();
+        expect(parts, AstroDateTime(1582, 10, day, 0, 0, 0, 123456789));
+        expect(UtcDateTime.fromCalendar(parts).mjd, mjd);
+      }
+    }
+  });
+
   group(
     'Time native integration',
     () {
