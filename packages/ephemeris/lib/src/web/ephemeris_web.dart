@@ -304,6 +304,7 @@ final class EphemerisContext {
       config.dayBoundaryMode.id,
       offset,
       config.calendarMeridianDegrees,
+      ?config.checkedUtcBoundaryEndJd,
     ]);
     _complete(reply);
     final backend = WebChineseCalendarBackend(

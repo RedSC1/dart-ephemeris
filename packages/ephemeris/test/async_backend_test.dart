@@ -12,6 +12,40 @@ import 'support/native_library.dart';
 
 void main() {
   test(
+    'optional Hamburg TKC1 loads all eight orbits',
+    () async {
+      final runtime = await Ephemeris.initialize(libraryPath: libraryPath);
+      const name = 'hamburg-neely.tkc1';
+      final file = File('packages/ephemeris/test/$name');
+      runtime.addSourceBytes(
+        name,
+        await (file.existsSync() ? file : File('test/$name')).readAsBytes(),
+      );
+      final ctx = runtime.createContext();
+      try {
+        ctx.configuration.setGeocentricObserver(observerId: 10, centerId: 10);
+        for (final target in HamburgPlanet.values) {
+          final values = ctx.position
+              .atTt(
+                target,
+                TtJulianDate.fromDouble(2451545),
+                flags: {PositionFlag.truePosition, PositionFlag.speed},
+              )
+              .value
+              .values;
+          expect(values, hasLength(6));
+          expect(values.every((x) => x.isFinite), isTrue);
+          if (target == HamburgPlanet.cupido) {
+            expect(values.first, closeTo(243.0830464050985, 1e-8));
+          }
+        }
+      } finally {
+        ctx.close();
+      }
+    },
+    skip: nativeLibraryAvailable ? false : libraryUnavailableSkip,
+  );
+  test(
     'async native initialization preserves synchronous open',
     () async {
       final runtime = await Ephemeris.initialize(
@@ -36,7 +70,9 @@ void main() {
     skip: !nativeLibraryAvailable ? libraryUnavailableSkip : false,
   );
 
-  final dataRoot = Platform.environment['TAIYIN_OPM2_TEST_DATA'];
+  final dataRoot =
+      Platform.environment['TAIYIN_OPM2_TEST_DATA'] ??
+      Platform.environment['TAIYIN_OPM2_DATA_DIR'];
   test(
     'multi-format bytes and replacement of EOP/lunar-limb resources',
     () async {
@@ -72,7 +108,7 @@ void main() {
           'stars/catalogs/lite/stars-bright-v5.tsc1',
         ).readAsBytesSync();
         expect(exerciseByteSources(runtime, tkc, stars), hasLength(6));
-        expect(exerciseCalendarTime(runtime), hasLength(213));
+        expect(exerciseCalendarTime(runtime), hasLength(217));
       } finally {
         await Ephemeris.initialize(libraryPath: libraryPath);
       }
@@ -141,7 +177,7 @@ void main() {
     skip: !nativeLibraryAvailable
         ? libraryUnavailableSkip
         : dataRoot == null
-        ? 'Set TAIYIN_OPM2_TEST_DATA to the DE442 OPM2 directory.'
+        ? 'Set TAIYIN_OPM2_TEST_DATA to the OPM2 fixture directory.'
         : false,
   );
 }

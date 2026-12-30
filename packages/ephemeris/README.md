@@ -51,9 +51,9 @@ Chinese lunar date (April 9 in China): 2024-3-1
 
 | Planetary source | Major-body coverage | How to get it | Measured angular error |
 | --- | --- | --- | --- |
-| [Built-in semi-analytical model](https://github.com/RedSC1/taiyin-ephemeris/blob/v1.4.1/docs/semi_analytic_ephemeris.md) | Approx. astronomical years −6000 to +10000 | Default when no precision files are loaded | In 1600–2200 vs DE441: **0.0132–0.0364″ RMS** for Mercury through Neptune (heliocentric), **0.129″ RMS** for the Moon (geocentric) |
-| [DE442 OPM2](https://github.com/RedSC1/taiyin-ephemeris/blob/v1.4.1/docs/ephemeris_data_packages.md#bundled-de442-validation) | Approx. 1550–2650 | Separate download | Sampled maximum vs original DE442: **0.000368″** geocentric, **0.000201″** heliocentric |
-| [Full-range DE441 OPM2](https://github.com/RedSC1/taiyin-ephemeris/releases/tag/opm2-de441-full-v2) | Approx. 13,200 BCE to 17,191 CE | Separate download | [Sampled maximum](https://github.com/RedSC1/taiyin-ephemeris/blob/v1.4.1/docs/ephemeris_data_packages.md#full-range-validation-against-de441) vs original DE441: **0.000379″** geocentric |
+| [Built-in semi-analytical model](https://github.com/RedSC1/taiyin-ephemeris/blob/v1.6.0/docs/semi_analytic_ephemeris.md) | Approx. astronomical years −6000 to +10000 | Default when no precision files are loaded | In 1600–2200 vs DE441: **0.0132–0.0364″ RMS** for Mercury through Neptune (heliocentric), **0.129″ RMS** for the Moon (geocentric) |
+| [DE442 OPM2](https://github.com/RedSC1/taiyin-ephemeris/blob/v1.6.0/docs/ephemeris_data_packages.md#bundled-de442-validation) | Approx. 1550–2650 | Separate download | Sampled maximum vs original DE442: **0.000368″** geocentric, **0.000201″** heliocentric |
+| [Full-range DE441 OPM2](https://github.com/RedSC1/taiyin-ephemeris/releases/tag/opm2-de441-full-v2) | Approx. 13,200 BCE to 17,191 CE | Separate download | [Sampled maximum](https://github.com/RedSC1/taiyin-ephemeris/blob/v1.6.0/docs/ephemeris_data_packages.md#full-range-validation-against-de441) vs original DE441: **0.000379″** geocentric |
 | Original JPL BSP/SPK | Depends on the kernel | Supply a kernel | Evaluated directly; no OPM2 compression step |
 
 These are geometric direction metrics, not accuracy bounds for final
@@ -67,10 +67,10 @@ for body-specific and long-range results.
 - **House cusps:** Release 1.1.0 includes Whole Sign, Equal, Porphyry,
   Placidus, Koch, Regiomontanus, Campanus, Alcabitius, Polich/Page, and Morinus.
   Version 1.3.0 adds Equal MC, Vehlow, Sripati, and Meridian (**14 total**).
-- **Astrology in 1.3.0:** [sidereal house cusps](https://github.com/RedSC1/taiyin-ephemeris/blob/v1.4.1/docs/astrology_houses.md#sidereal-house-cusps)
+- **Astrology in 1.3.0:** [sidereal house cusps](https://github.com/RedSC1/taiyin-ephemeris/blob/v1.6.0/docs/astrology_houses.md#sidereal-house-cusps)
   and **nine built-in ayanamshas**, including Lahiri, Fagan/Bradley, True Chitra,
   True Revati, True Pushya, and True Mula.
-  [Geometric house placement](https://github.com/RedSC1/taiyin-ephemeris/blob/v1.4.1/docs/astrology_houses.md#geometric-house-placement)
+  [Geometric house placement](https://github.com/RedSC1/taiyin-ephemeris/blob/v1.6.0/docs/astrology_houses.md#geometric-house-placement)
   is available for **eight** systems, separately from longitude-only placement.
   Morinus uses its equatorial grid without the target’s ecliptic latitude.
 - **[Lite fixed-star catalog](#fixed-stars):** **2,057 entries, 12,242 aliases**, about
@@ -87,7 +87,7 @@ and does not yet expose fixed-star calculations or Western astrology.
 [BaZi extension](https://pub.dev/packages/ephemeris_bazi) ·
 [Ziwei Doushu extension](https://pub.dev/packages/ephemeris_ziwei)
 
-Version **1.4.1** uses Taiyin C++ 1.4.1 native libraries (C ABI 11).
+Version **1.6.0** uses Taiyin C++ 1.6.0 native libraries (C ABI 11).
 Its new house and ayanamsha APIs are Dart Native only.
 
 ## Platform support
@@ -196,7 +196,7 @@ code that coexists with other packages, prefer the prefixed form above.
 Ephemeris exposes its semantic version and major-release codename independently:
 
 ```dart
-print(ephemeris.libraryVersion);  // 1.4.1 with this release's native build
+print(ephemeris.libraryVersion);  // 1.6.0 with this release's native build
 print(ephemeris.libraryCodename); // Singularity
 ```
 
@@ -1319,6 +1319,34 @@ packages currently bundle:
 Unsupported architectures fall back to an explicitly configured or
 platform-installed shared library. iOS applications statically link Taiyin and
 use `DynamicLibrary.process()`.
+
+## Chinese calendar day boundary
+
+For a fixed offset, `utcBoundaryEndJd` is a UTC Julian date. The first local
+midnight at or after it starts UT1-based days, with the same offset. Omit it
+for the core default or use `double.infinity` to keep UTC. Custom ΔT does not move the
+cutoff. Pre-1972 dates and mean-solar meridians still use UT1. This does not
+change general time conversions. Rebuild Web assets with `tool/build_web_backend.dart` for explicit cutoffs.
+
+```dart
+final config = const ChineseCalendarConfig.localAstronomicalUtcOffset(
+  480, utcBoundaryEndJd: 2792453,
+);
+```
+
+## Leap seconds and Hamburg hypothetical planets
+
+`UtcDateTime(57753, 86400500000000)` denotes 2016-12-31 23:59:60.5 UTC
+(MJD and nanoseconds of day). Convert to TT with `ctx.time.utcDateTimeToTt(label).value` and back with
+`ctx.time.ttToUtcDateTime(tt).value`. TAI has matching methods. Physical conversions validate against
+the leap table starting in 1972; they do not estimate leap labels via UT1.
+
+Download the optional [eight-orbit catalog](https://github.com/RedSC1/taiyin-ephemeris/tree/v1.6.0/extras/hamburg-neely) and call
+`runtime.addSourceBytes("hamburg-neely.tkc1", bytes)` before creating a context.
+Use `HamburgPlanet.cupido` and the other preset IDs. Only the catalog is
+needed for heliocentric geometric positions. For geocentric apparent
+positions also load a JPL DE BSP covering Sun and Earth and retain AUTO routing.
+
 
 ## License
 

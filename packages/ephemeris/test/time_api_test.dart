@@ -16,6 +16,36 @@ void main() {
         utc = utcCalendar.toJulianDate<UtcScale>();
       });
 
+      test('UTC nanoseconds survive TAI and TT through the 2016 leap', () {
+        final time = taiyin.time;
+        for (final a in [
+          AstroDateTime(2016, 12, 31, 23, 59, 59, 999999999),
+          AstroDateTime(2016, 12, 31, 23, 59, 60, 123456789),
+          AstroDateTime(2016, 12, 31, 23, 59, 60, 999999999),
+          AstroDateTime(2017, 1, 1),
+        ]) {
+          final label = UtcDateTime.fromCalendar(a);
+          expect(
+            time
+                .taiToUtcDateTime(time.utcDateTimeToTai(label).value)
+                .value
+                .calendarParts(),
+            a,
+          );
+          expect(
+            time
+                .ttToUtcDateTime(time.utcDateTimeToTt(label).value)
+                .value
+                .calendarParts(),
+            a,
+          );
+        }
+        expect(
+          () => time.utcDateTimeToTt(UtcDateTime(57754, 86400000000000)),
+          throwsArgumentError,
+        );
+      });
+
       tearDown(() {
         taiyin.close();
       });
@@ -565,10 +595,11 @@ void main() {
         expect(modeled.tdb.toDouble().isFinite, isTrue);
       });
 
-      test('uses the 1.4.1 future Delta-T prediction', () {
+      test('uses the 1.6.0 future Delta-T prediction', () {
         for (final (year, expected) in [
           (2000, 63.8285276),
           (2027, 69.3090088),
+          (2100, 95.94877435888071),
         ]) {
           final scales = taiyin.time
               .estimatedScalesFromUt1(AstroDateTime(year, 1, 1))

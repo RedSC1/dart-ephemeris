@@ -23,7 +23,7 @@ The optional full-range DE441 OPM2 v2 package has sampled maximum angular
 errors of **0.000379″** geocentric geometric, **0.000246″** heliocentric
 geometric, and **0.000376″** geocentric apparent. These are native data-product
 measurements, not a separate Dart API benchmark or an error bound between
-sampled epochs. See the [data validation report](https://github.com/RedSC1/taiyin-ephemeris/blob/v1.4.0/docs/ephemeris_data_packages.md).
+sampled epochs. See the [data validation report](https://github.com/RedSC1/taiyin-ephemeris/blob/v1.6.0/docs/ephemeris_data_packages.md).
 
 ## Built-in model accuracy
 

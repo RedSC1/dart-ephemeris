@@ -42,6 +42,7 @@ Future<void> main(List<String> args) async {
     '-B',
     build.path,
     '-DCMAKE_BUILD_TYPE=Release',
+    '-DCMAKE_PROJECT_taiyin_wasm_experiment_INCLUDE=${File('tool/calendar.cmake').absolute.path}',
   ]);
   await run('cmake', [
     '--build',

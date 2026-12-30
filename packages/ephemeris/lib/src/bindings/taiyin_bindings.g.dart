@@ -11281,6 +11281,42 @@ class TaiyinBindings {
             )
           >();
 
+  int taiyin_chinese_calendar_context_create_with_utc_boundary_end_jd(
+    ffi.Pointer<taiyin_context> astronomy,
+    ffi.Pointer<taiyin_chinese_calendar_config> config,
+    double utc_boundary_end_jd,
+    ffi.Pointer<ffi.Pointer<taiyin_chinese_calendar_context>> out_context,
+  ) {
+    return _taiyin_chinese_calendar_context_create_with_utc_boundary_end_jd(
+      astronomy,
+      config,
+      utc_boundary_end_jd,
+      out_context,
+    );
+  }
+
+  late final _taiyin_chinese_calendar_context_create_with_utc_boundary_end_jdPtr =
+      _lookup<
+        ffi.NativeFunction<
+          taiyin_call_result Function(
+            ffi.Pointer<taiyin_context>,
+            ffi.Pointer<taiyin_chinese_calendar_config>,
+            ffi.Double,
+            ffi.Pointer<ffi.Pointer<taiyin_chinese_calendar_context>>,
+          )
+        >
+      >('taiyin_chinese_calendar_context_create_with_utc_boundary_end_jd');
+  late final _taiyin_chinese_calendar_context_create_with_utc_boundary_end_jd =
+      _taiyin_chinese_calendar_context_create_with_utc_boundary_end_jdPtr
+          .asFunction<
+            int Function(
+              ffi.Pointer<taiyin_context>,
+              ffi.Pointer<taiyin_chinese_calendar_config>,
+              double,
+              ffi.Pointer<ffi.Pointer<taiyin_chinese_calendar_context>>,
+            )
+          >();
+
   void taiyin_chinese_calendar_context_destroy(
     ffi.Pointer<taiyin_chinese_calendar_context> context,
   ) {

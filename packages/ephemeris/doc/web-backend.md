@@ -326,7 +326,7 @@ native callback categories remain outside this Web surface.
 Build modular native core, BaZi and Ziwei C ABI 11 libraries and the Web target
 from the same core checkout. Check out
 [`RedSC1/taiyin-ephemeris`](https://github.com/RedSC1/taiyin-ephemeris)
-at the 1.4.0 public source revision specified by `TAIYIN_CORE_REVISION`
+at the 1.6.0 public source revision specified by `TAIYIN_CORE_REVISION`
 in the native integration workflow.
 Keep the native and Web source versions aligned. Set `TAIYIN_BAZI_LIBRARY_PATH` and
 `TAIYIN_ZIWEI_LIBRARY_PATH` to those newly built modules, not stale bundled

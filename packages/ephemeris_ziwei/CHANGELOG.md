@@ -1,3 +1,7 @@
+## 1.6.0
+
+- Require the 1.6.0 core and use the matching Taiyin 1.6.0 calendar behavior.
+
 ## 1.4.1
 
 - Use ephemeris 1.4.1 and matching Taiyin C++ 1.4.1 Ziwei modules.

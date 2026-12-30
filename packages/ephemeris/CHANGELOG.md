@@ -1,3 +1,9 @@
+## 1.6.0
+
+- Use Taiyin C++ 1.6.0 (C ABI 11), including local-midnight TT comparisons and an optional `utcBoundaryEndJd` for fixed-offset lunar calendars.
+- Adopt the updated future ΔT forecast and preserve fractional-day precision in distant new moon searches.
+- Add leap-second-preserving UtcDateTime conversions and HamburgPlanet IDs for explicit TKC1 loading.
+
 ## 1.4.1
 
 - Build against Taiyin C++ 1.4.1 (C ABI 11): solar eclipse map geometry,

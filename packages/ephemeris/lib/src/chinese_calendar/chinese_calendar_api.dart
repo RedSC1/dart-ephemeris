@@ -51,12 +51,21 @@ final class _NativeChineseCalendarBackend
     final context = using((arena) {
       final nativeConfig = _writeChineseCalendarConfig(bindings, arena, config);
       final output = arena<Pointer<taiyin_chinese_calendar_context>>();
+      final cutoff = config.checkedUtcBoundaryEndJd;
       owner._completeOperation(
-        bindings.taiyin_chinese_calendar_context_create(
-          astronomyContext,
-          nativeConfig,
-          output,
-        ),
+        cutoff == null
+            ? bindings.taiyin_chinese_calendar_context_create(
+                astronomyContext,
+                nativeConfig,
+                output,
+              )
+            : bindings
+                  .taiyin_chinese_calendar_context_create_with_utc_boundary_end_jd(
+                    astronomyContext,
+                    nativeConfig,
+                    cutoff,
+                    output,
+                  ),
       );
       return output.value;
     });
