@@ -7,6 +7,22 @@ abstract interface class Target {
   int get id;
 }
 
+/// Targets in the optional hamburg-neely.tkc1 catalog, not NAIF IDs.
+enum HamburgPlanet implements Target {
+  cupido(2100000000),
+  hades(2100000001),
+  zeus(2100000002),
+  kronos(2100000003),
+  apollon(2100000004),
+  admetos(2100000005),
+  vulkanus(2100000006),
+  poseidon(2100000007);
+
+  const HamburgPlanet(this.id);
+  @override
+  final int id;
+}
+
 /// A solar-system body built into Ephemeris.
 enum Body implements Target {
   solarSystemBarycenter(0),

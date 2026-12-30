@@ -67,37 +67,50 @@ final class ChineseCalendarConfig {
     this.dayBoundaryMode = ChineseCalendarDayBoundaryMode.fixedUtcOffset,
     this.utcOffsetMinutes = 480,
     this.calendarMeridianDegrees = 0,
+    this.utcBoundaryEndJd,
   });
 
   /// China-standard astronomical profile with a fixed UTC+8 civil day.
   const ChineseCalendarConfig.chinaStandardAstronomical({
     int utcOffsetMinutes = 480,
+    double? utcBoundaryEndJd,
   }) : this(
          mode: ChineseCalendarMode.chinaStandardAstronomical,
          utcOffsetMinutes: utcOffsetMinutes,
+         utcBoundaryEndJd: utcBoundaryEndJd,
        );
 
   /// Historical China-standard profile with the given civil-day UTC offset.
-  const ChineseCalendarConfig.historicalChina({int utcOffsetMinutes = 480})
-    : this(utcOffsetMinutes: utcOffsetMinutes);
+  const ChineseCalendarConfig.historicalChina({
+    int utcOffsetMinutes = 480,
+    double? utcBoundaryEndJd,
+  }) : this(
+         utcOffsetMinutes: utcOffsetMinutes,
+         utcBoundaryEndJd: utcBoundaryEndJd,
+       );
 
   /// Local astronomical profile with a fixed [utcOffsetMinutes] civil
   /// boundary.
-  const ChineseCalendarConfig.localAstronomicalUtcOffset(int utcOffsetMinutes)
-    : this(
-        mode: ChineseCalendarMode.localAstronomical,
-        utcOffsetMinutes: utcOffsetMinutes,
-      );
+  const ChineseCalendarConfig.localAstronomicalUtcOffset(
+    int utcOffsetMinutes, {
+    double? utcBoundaryEndJd,
+  }) : this(
+         mode: ChineseCalendarMode.localAstronomical,
+         utcOffsetMinutes: utcOffsetMinutes,
+         utcBoundaryEndJd: utcBoundaryEndJd,
+       );
 
   /// Local astronomical profile with a mean-solar-meridian civil boundary at
   /// [longitudeDegrees].
   const ChineseCalendarConfig.localAstronomicalMeridian(
     double longitudeDegrees, {
     int utcOffsetMinutes = 480,
+    double? utcBoundaryEndJd,
   }) : this(
          mode: ChineseCalendarMode.localAstronomical,
          dayBoundaryMode: ChineseCalendarDayBoundaryMode.meanSolarMeridian,
          utcOffsetMinutes: utcOffsetMinutes,
+         utcBoundaryEndJd: utcBoundaryEndJd,
          calendarMeridianDegrees: longitudeDegrees,
        );
 
@@ -114,6 +127,23 @@ final class ChineseCalendarConfig {
 
   /// Longitude used for the mean-solar-meridian civil boundary.
   final double calendarMeridianDegrees;
+
+  /// UTC Julian date of the fixed-offset cutoff. The first local midnight
+  /// at or after it starts UT1 days. Null uses the core default; positive
+  /// infinity keeps UTC. Mean-solar and pre-1972 days use UT1.
+  final double? utcBoundaryEndJd;
+
+  double? get checkedUtcBoundaryEndJd {
+    final value = utcBoundaryEndJd;
+    if (value != null && (value.isNaN || value == double.negativeInfinity)) {
+      throw ArgumentError.value(
+        value,
+        'utcBoundaryEndJd',
+        'Expected a finite JD or positive infinity',
+      );
+    }
+    return value;
+  }
 }
 
 /// A proleptic Gregorian (solar) calendar date.

@@ -1,5 +1,58 @@
+import 'astro_date_time.dart';
 import 'julian_date.dart';
 import 'time_scale.dart';
+
+/// Gregorian UTC label; leap validity is checked on conversion to TAI/TT.
+///
+/// The constructor excludes Gregorian 1582-10-05 through 1582-10-14,
+/// which [AstroDateTime] cannot represent in [calendarParts].
+final class UtcDateTime {
+  final int mjd;
+  final int nanosOfDay;
+  UtcDateTime(this.mjd, this.nanosOfDay) {
+    RangeError.checkValueInInterval(mjd, -678575, 2973483, 'mjd');
+    // Gregorian 1582-10-15 is MJD -100840; the previous ten labels were skipped.
+    const firstGregorianMjd = -100840;
+    if (mjd >= firstGregorianMjd - 10 && mjd < firstGregorianMjd) {
+      throw RangeError.value(
+        mjd,
+        'mjd',
+        'Date lies in the 1582 calendar reform gap',
+      );
+    }
+    RangeError.checkValueInInterval(
+      nanosOfDay,
+      0,
+      86401000000000 - 1,
+      'nanosOfDay',
+    );
+  }
+  factory UtcDateTime.fromCalendar(AstroDateTime a) {
+    final date = DateTime.utc(a.year, a.month, a.day);
+    if (date.day != a.day) throw ArgumentError('Invalid Gregorian UTC date');
+    return UtcDateTime(
+      date.millisecondsSinceEpoch ~/ 86400000 + 40587,
+      (a.hour * 3600 + a.minute * 60 + a.second) * 1000000000 + a.nanosecond,
+    );
+  }
+  AstroDateTime calendarParts() {
+    final date = DateTime.fromMillisecondsSinceEpoch(
+      (mjd - 40587) * 86400000,
+      isUtc: true,
+    );
+    final sec = nanosOfDay ~/ 1000000000;
+    final minute = sec == 86400 ? 1439 : sec ~/ 60;
+    return AstroDateTime(
+      date.year,
+      date.month,
+      date.day,
+      minute ~/ 60,
+      minute % 60,
+      sec - minute * 60,
+      nanosOfDay % 1000000000,
+    );
+  }
+}
 
 enum TdbModel {
   fastPeriodic(0),

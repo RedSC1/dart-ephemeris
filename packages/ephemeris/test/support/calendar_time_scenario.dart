@@ -198,6 +198,42 @@ List<Object?> exerciseCalendarTime(Ephemeris runtime) {
       a.close();
       b.close();
     }
+    ctx.configuration.setRouteRule(RouteRule.semiAnalytic);
+    const solar = SolarDate(year: 2933, month: 5, day: 15);
+    for (final cutoff in <double?>[null, 2792453, double.infinity, 2792177]) {
+      final cal = ctx.createChineseCalendar(
+        config: ChineseCalendarConfig.localAstronomicalUtcOffset(
+          480,
+          utcBoundaryEndJd: cutoff,
+        ),
+      );
+      try {
+        final lunar = cal.fromSolar(solar).value;
+        final deferred = cutoff != null && cutoff >= 2792453;
+        require(
+          lunar.month == (deferred ? 3 : 4) && lunar.day == (deferred ? 30 : 1),
+          'Unexpected month boundary for $cutoff',
+        );
+        final back = cal.fromLunar(lunar).value;
+        require(
+          back.year == 2933 && back.month == 5 && back.day == 15,
+          'Calendar cutoff round trip failed',
+        );
+        row('calendar/cutoff', [lunar.month, lunar.day]);
+      } finally {
+        cal.close();
+      }
+    }
+    for (final cutoff in [double.nan, double.negativeInfinity]) {
+      try {
+        ctx.createChineseCalendar(
+          config: ChineseCalendarConfig(utcBoundaryEndJd: cutoff),
+        );
+        throw StateError('Invalid cutoff accepted');
+      } on ArgumentError catch (error) {
+        require(error.name == 'utcBoundaryEndJd', 'Unexpected cutoff error');
+      }
+    }
     final borrowed = ctx.chineseCalendar;
     require(
       identical(borrowed, ctx.chineseCalendar),

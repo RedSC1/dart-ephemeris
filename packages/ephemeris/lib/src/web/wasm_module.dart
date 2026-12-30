@@ -83,6 +83,11 @@ extension type WasmModule(JSObject _) implements JSObject {
     int input,
     int output,
   );
+  external int _taiyin_web_calendar_create_with_utc_boundary_end_jd(
+    int context,
+    int input,
+    int output,
+  );
   external int _taiyin_web_calendar_create(int context, int input, int output);
   external int _taiyin_web_calendar(
     int context,
@@ -294,7 +299,13 @@ final class WasmBackend {
   );
   WasmReply createCalendar(int context, List<num> values) => _call(
     values,
-    (input, out) => module._taiyin_web_calendar_create(context, input, out),
+    (input, out) => values.length == 4
+        ? module._taiyin_web_calendar_create(context, input, out)
+        : module._taiyin_web_calendar_create_with_utc_boundary_end_jd(
+            context,
+            input,
+            out,
+          ),
   );
   WasmReply calendar(int context, int operation, List<num> values) => _call(
     values,

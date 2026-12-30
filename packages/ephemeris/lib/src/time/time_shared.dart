@@ -331,6 +331,74 @@ final class Time {
     return _value(_backend.scalesFromUtc(utc));
   }
 
+  // Integral leap table only. An estimated UT1 cannot supply a UTC label.
+  ({int offset, int length}) _utcDay(int mjd) {
+    int offset(int day) =>
+        taiMinusUtc(UtcDateTime(day, 0).calendarParts()).value.toInt();
+    final now = offset(mjd);
+    final next = mjd == 2973483 ? now : offset(mjd + 1);
+    return (offset: now, length: (86400 + next - now) * 1000000000);
+  }
+
+  OperationResult<TaiJulianDate> utcDateTimeToTai(UtcDateTime utc) {
+    final day = _utcDay(utc.mjd);
+    if (utc.nanosOfDay >= day.length) {
+      throw ArgumentError('Invalid leap second');
+    }
+    return operationResult(
+      JulianDate<TaiScale>.fromParts(
+        utc.mjd + 2400000,
+        0.5,
+      ).addSeconds((day.offset * 1000000000 + utc.nanosOfDay) / 1e9),
+      ResultFlags.none,
+    );
+  }
+
+  OperationResult<TtJulianDate> utcDateTimeToTt(UtcDateTime utc) =>
+      taiToTt(utcDateTimeToTai(utc).value);
+
+  OperationResult<UtcDateTime> _atomicLabel<S extends TimeScale>(
+    JulianDate<S> jd,
+    JulianDate<S> Function(TaiJulianDate) convert,
+  ) {
+    var mjd = jd.dayNumber - 2400001 + (jd.dayFraction >= 0.5 ? 1 : 0);
+    if (mjd > 2973483) mjd = 2973483;
+    JulianDate<S> boundary(int day, int offset) => convert(
+      JulianDate<TaiScale>.fromParts(
+        day + 2400000,
+        0.5,
+      ).addSeconds(offset.toDouble()),
+    );
+    for (var i = 0; i < 2; i++, mjd--) {
+      final day = _utcDay(mjd);
+      final start = boundary(mjd, day.offset);
+      if (jd.isBefore(start)) continue;
+      if (!jd.isBefore(
+        boundary(mjd + 1, day.offset + day.length ~/ 1000000000 - 86400),
+      )) {
+        break;
+      }
+      final ns =
+          ((jd.dayNumber -
+                      start.dayNumber +
+                      jd.dayFraction -
+                      start.dayFraction) *
+                  86400 *
+                  1e9)
+              .round();
+      return operationResult(
+        UtcDateTime(mjd, ns >= day.length ? day.length - 1 : ns),
+        ResultFlags.none,
+      );
+    }
+    throw RangeError('Outside UTC coverage');
+  }
+
+  OperationResult<UtcDateTime> taiToUtcDateTime(TaiJulianDate jd) =>
+      _atomicLabel<TaiScale>(jd, (tai) => tai);
+  OperationResult<UtcDateTime> ttToUtcDateTime(TtJulianDate jd) =>
+      _atomicLabel<TtScale>(jd, (tai) => taiToTt(tai).value);
+
   /// Converts a TAI instant to UTC according to this context's time policy.
   ///
   /// A strict context throws [LeapSecondDataError] when coverage is missing.
